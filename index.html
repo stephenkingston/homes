@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beachfront for Everyone?</title>
-<meta name="description" content="Could every family on Earth own a beachfront home? A 3D globe of every ocean shore, graded by beach weather.">
-<meta property="og:title" content="Beachfront for Everyone?">
-<meta property="og:description" content="Could every family on Earth own a beachfront home? A 3D globe of every ocean shore, graded by beach weather.">
+<title>Homes for Everyone?</title>
+<meta name="description" content="What kind of home could everyone on Earth have? Beachfront, lakefront, mountain views, perfect weather, a mansion: a 3D globe that checks each dream against 8.3 billion people.">
+<meta property="og:title" content="Homes for Everyone?">
+<meta property="og:description" content="Beachfront, lakefront, mountain views, perfect weather, a mansion: a 3D globe that checks each dream home against 8.3 billion people.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#050b14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050b14'/%3E%3Ccircle cx='16' cy='18' r='7.5' fill='%23ffd45e'/%3E%3Crect x='0' y='20' width='32' height='12' fill='%23050b14'/%3E%3Cpath d='M5 22.5c2.2 0 2.2-1.6 4.4-1.6s2.2 1.6 4.4 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.4 1.6 2.2-1.6 4.4-1.6' stroke='%235cc2cc' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M8 26.5c2 0 2-1.3 4-1.3s2 1.3 4 1.3 2-1.3 4-1.3 2 1.3 4 1.3' stroke='%235cc2cc' stroke-width='1.6' fill='none' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E">
@@ -14,11 +14,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: a night-sky stage carries the globe; a property-ledger panel on the right reads the planet like a listing sheet. */
+/* Layout: a night-sky stage carries the globe and the menu of dream homes; a property-ledger panel on the right reads the planet like a listing sheet. */
 :root{
   --night:#050b14; --panel:#08121e; --raise:#0f1c2c; --ink:#edf1f3; --mute:#93a6b5; --faint:#62778a;
-  --rule:rgba(147,178,204,.16); --sun:#ffd45e; --sea:#5cc2cc;
-  --t0:#ffd45e; --t1:#ff9a52; --t2:#f2667c; --t3:#b36ad8; --t4:#5f86e6; --t5:#a9d4e6;
+  --rule:rgba(147,178,204,.16); --sun:#ffd45e; --sea:#5cc2cc; --no:#ff7a6b; --yes:#7fe0b0;
   --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
@@ -32,53 +31,66 @@ body{margin:0;background:var(--night);color:var(--ink);font:400 15px/1.5 var(--b
 a{color:var(--sea);text-underline-offset:2px}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-
 .app{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,31vw,452px);height:100%}
 
 /* ---------- stage ---------- */
-.stage{position:relative;overflow:hidden;min-width:0;background:radial-gradient(120% 90% at 42% 48%,#0c1b30 0%,#060d18 55%,var(--night) 100%)}
+.stage{position:relative;overflow:hidden;min-width:0;background:radial-gradient(120% 90% at 50% 48%,#0c1b30 0%,#060d18 55%,var(--night) 100%)}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(5,11,20,.86) 0%,rgba(5,11,20,.5) 22%,rgba(5,11,20,0) 40%)}
+.stage.lotmode::before{background:linear-gradient(180deg,rgba(5,11,20,.6) 0%,rgba(5,11,20,0) 30%)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
 #gl.dragging{cursor:grabbing}
-.stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,rgba(5,11,20,.82) 0%,rgba(5,11,20,.45) 26%,rgba(5,11,20,0) 46%)}
-.stage.lotmode::before{background:linear-gradient(180deg,rgba(5,11,20,.55) 0%,rgba(5,11,20,0) 30%)}
-.masthead{position:absolute;top:22px;left:max(26px,env(safe-area-inset-left,0px));max-width:min(34rem,62%);pointer-events:none;z-index:2}
+.masthead{position:absolute;top:22px;left:max(26px,env(safe-area-inset-left,0px));max-width:min(30rem,46%);pointer-events:none;z-index:2}
 .eyebrow{font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
-.masthead h1{margin:.3em 0 .25em;font:800 clamp(44px,5.6vw,86px)/.86 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.55)}
-.masthead h1 em{display:block;font:italic 400 .62em/1 var(--serif);text-transform:none;letter-spacing:0;color:var(--sun)}
-.dek{margin:0;max-width:30rem;color:var(--mute);font-size:15px;text-wrap:pretty;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.masthead h1{margin:.3em 0 .2em;font:800 clamp(46px,5.4vw,84px)/.84 var(--display);text-transform:uppercase;letter-spacing:.01em;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.masthead h1 em{display:block;font:italic 400 .58em/1.05 var(--serif);text-transform:none;letter-spacing:0;color:var(--sun)}
+.dek{margin:0;max-width:27rem;color:var(--mute);font-size:14.5px;text-wrap:pretty;text-shadow:0 1px 12px rgba(0,0,0,.8)}
 .dek b{color:var(--ink);font-weight:600}
 
-.hud{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:20px;display:flex;flex-wrap:wrap;gap:8px;z-index:3;max-width:calc(100% - 40px)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(190,215,235,.22);background:rgba(8,18,30,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 13px/1 var(--body);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+/* the menu of dreams */
+.menu{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:var(--menu-top,236px);z-index:3;display:grid;gap:3px;width:240px}
+.menu-h{font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 6px 8px}
+.dream{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px 7px 8px;border-radius:9px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
+.dream:hover{background:rgba(255,255,255,.05)}
+.dream[aria-pressed="true"]{background:rgba(10,22,36,.85);border-color:rgba(255,212,94,.5);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.dream svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
+.dream[aria-pressed="true"] svg{color:var(--sun)}
+.dream .nm{font:600 14px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dream .vd{font:500 12px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vd.no{color:var(--no)} .vd.yes{color:var(--yes)}
+
+.hud{position:absolute;right:20px;bottom:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:3;max-width:calc(100% - 290px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(190,215,235,.22);background:rgba(8,18,30,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 13px/1 var(--body);cursor:pointer;transition:background .2s,border-color .2s,color .2s;white-space:nowrap}
 .btn:hover{border-color:rgba(255,212,94,.6);background:rgba(20,32,48,.85)}
 .btn[aria-pressed="true"]{background:var(--sun);color:#1b1405;border-color:var(--sun)}
 .btn .ico{width:14px;height:14px;flex:none}
 .btn.primary{background:var(--sun);color:#1b1405;border-color:var(--sun);font-weight:600}
 .btn.primary:hover{background:#ffe08a}
 
-.legend{position:absolute;right:20px;top:22px;display:grid;gap:6px;z-index:2;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.legend{position:absolute;right:20px;top:22px;display:grid;gap:6px;z-index:2;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);pointer-events:none;text-align:right}
+.legend .lh{color:var(--faint);letter-spacing:.14em;margin-bottom:3px}
 .legend span{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .legend i{width:22px;height:3px;border-radius:2px;box-shadow:0 0 8px currentColor}
+.legend span.off{opacity:.35}
 
-.tip{position:absolute;z-index:6;pointer-events:none;width:min(290px,calc(100% - 24px));padding:12px 14px 13px;border-radius:10px;background:rgba(6,14,24,.92);border:1px solid rgba(190,215,235,.2);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;line-height:1.4}
+.tip{position:absolute;z-index:6;pointer-events:none;width:min(300px,calc(100% - 24px));padding:12px 14px 13px;border-radius:10px;background:rgba(6,14,24,.93);border:1px solid rgba(190,215,235,.2);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;line-height:1.4}
 .tip .where{font:italic 400 21px/1.1 var(--serif);margin:6px 0 2px}
 .tip .coord{font:400 11px/1.2 var(--mono);color:var(--faint)}
 .tip .facts{margin-top:8px;color:var(--mute);font-variant-numeric:tabular-nums}
 .tip .facts b{color:var(--ink);font-weight:600}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:9px}
-.months span{height:16px;border-radius:2px;font:500 8.5px/16px var(--mono);text-align:center;color:rgba(255,255,255,.75)}
+.months span{height:16px;border-radius:2px;font:500 8.5px/16px var(--mono);text-align:center;color:rgba(255,255,255,.78)}
 .months-cap{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);color:var(--faint);margin-top:4px}
 .grade{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .grade b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#140f05;font:800 14px/1 var(--display)}
 
-.caption{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:min(560px,calc(100% - 40px));text-align:center;z-index:3;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.9)}
-.caption .big{font:800 clamp(30px,3.6vw,48px)/1 var(--display);text-transform:uppercase;color:var(--sun)}
+.caption{position:absolute;left:calc(50% + 120px);bottom:76px;transform:translateX(-50%);width:min(540px,calc(100% - 300px));text-align:center;z-index:3;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.caption .big{font:800 clamp(30px,3.4vw,46px)/1 var(--display);text-transform:uppercase;color:var(--sun)}
 .caption p{margin:.45em auto 0;color:var(--ink);font-size:15px;max-width:34rem}
 .caption small{display:block;margin-top:.4em;font:400 11px/1.3 var(--mono);color:var(--mute);letter-spacing:.05em}
 
 .fade{position:absolute;inset:0;background:var(--night);opacity:0;pointer-events:none;z-index:8;transition:opacity .35s ease}
 .fade.on{opacity:1}
-.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:9;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--night);transition:opacity .6s}
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:9;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--night);transition:opacity .6s;text-align:center;padding:20px}
 .loading.done{opacity:0;pointer-events:none}
 
 /* lot view */
@@ -86,7 +98,7 @@ button{font:inherit;color:inherit}
 .lot-top{position:absolute;top:22px;left:max(26px,env(safe-area-inset-left,0px));right:26px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
 .lot-title{font:800 clamp(34px,4.2vw,60px)/.9 var(--display);text-transform:uppercase;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .lot-title em{font:italic 400 .6em/1 var(--serif);text-transform:none;color:var(--sun)}
-.lot-sub{margin-top:8px;max-width:30rem;font-size:14px;color:#f4f7f8;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+.lot-sub{margin-top:8px;max-width:31rem;font-size:14px;color:#f4f7f8;text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(8,18,30,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:500 12px/1 var(--body);cursor:pointer}
 .chip b{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;color:#140f05;font:800 11px/1 var(--display)}
@@ -96,22 +108,28 @@ button{font:inherit;color:inherit}
 .lot-bottom{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:20px;pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap}
 
 /* ---------- panel ---------- */
-.panel{height:100%;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0a1522 0%,var(--panel) 40%);border-left:1px solid var(--rule);padding-block:26px 48px;padding-left:26px;padding-right:max(26px,env(safe-area-inset-right,0px));scrollbar-width:thin;scrollbar-color:#24364a transparent}
+.panel{height:100%;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#0a1522 0%,var(--panel) 40%);border-left:1px solid var(--rule);padding-block:24px 48px;padding-left:26px;padding-right:max(26px,env(safe-area-inset-right,0px));scrollbar-width:thin;scrollbar-color:#24364a transparent}
 .sec{padding-block:24px;border-top:1px solid var(--rule);display:grid;gap:14px}
 .sec:first-child{border-top:0;padding-top:0}
 .sec h2{margin:0;font:600 11px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:12px}
-.sec h2 span{color:var(--faint);letter-spacing:.06em}
+.sec h2 .aux{color:var(--faint);letter-spacing:.06em;text-align:right}
 .sec p{margin:0;color:var(--mute);font-size:14px;text-wrap:pretty}
 .sec p b,.sec p strong{color:var(--ink);font-weight:600}
-
-.verdict-no{font:900 clamp(70px,8vw,112px)/.8 var(--display);text-transform:uppercase;letter-spacing:-.005em;color:var(--ink)}
+.dream-head{display:flex;align-items:center;gap:12px}
+.dream-head svg{width:30px;height:30px;fill:none;stroke:var(--sun);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dream-name{font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.dream-def{font-size:14.5px;color:var(--ink)!important;margin:0}
+.dream-eg{font:italic 400 15px/1.35 var(--serif)!important;color:#c7d3dc!important;margin:0}
+.verdict-no{font:900 clamp(66px,7.4vw,104px)/.8 var(--display);text-transform:uppercase;letter-spacing:-.005em;color:var(--ink)}
 .verdict-no em{font:italic 400 .36em/1 var(--serif);color:var(--sun);text-transform:none;letter-spacing:0;margin-left:.15em;vertical-align:.55em}
-.odds{font:800 30px/1.05 var(--display);text-transform:uppercase;color:var(--sun);letter-spacing:.01em}
-.odds-line{margin:0;font-size:16px;color:var(--ink);text-wrap:balance}
+.odds{font:800 30px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.odds.no{color:var(--no)} .odds.yes{color:var(--yes)}
+.odds-line{margin:0;font-size:16px;color:var(--ink)!important;text-wrap:balance}
 .meter{display:grid;gap:6px}
-.bar{position:relative;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(150,180,205,.13) 0 2px,transparent 2px 6px);overflow:hidden;border:1px solid rgba(150,180,205,.14)}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;display:flex;min-width:3px;box-shadow:0 0 12px rgba(255,212,94,.7)}
+.bar{position:relative;height:14px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(150,180,205,.13) 0 2px,transparent 2px 6px);border:1px solid rgba(150,180,205,.14)}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;display:flex;min-width:3px;overflow:hidden;border-radius:2px;box-shadow:0 0 12px rgba(255,212,94,.45)}
 .bar .fill i,.stack i{display:block;height:100%}
+.bar .need{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);box-shadow:0 0 6px rgba(255,255,255,.6)}
 .bar-cap{display:flex;justify-content:space-between;gap:10px;font:400 11px/1.3 var(--mono);color:var(--faint)}
 .bar-cap b{color:var(--sun);font-weight:500}
 .ledger{display:grid;gap:0;margin:0}
@@ -119,7 +137,7 @@ button{font:inherit;color:inherit}
 .ledger dt{flex:1;display:flex;align-items:baseline;gap:8px;color:var(--mute);white-space:nowrap;min-width:0}
 .ledger dt::after{content:"";flex:1;min-width:12px;border-bottom:1px dotted rgba(147,178,204,.3);transform:translateY(-4px)}
 .ledger dd{margin:0;font:500 14px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.aside{font:italic 400 19px/1.3 var(--serif);color:var(--ink);text-wrap:pretty;margin:0}
+.aside{font:italic 400 19px/1.3 var(--serif)!important;color:var(--ink)!important;text-wrap:pretty;margin:0}
 
 .stack{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px}
 .tiers{display:grid;gap:4px}
@@ -133,8 +151,8 @@ button{font:inherit;color:inherit}
 .t-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .t-name strong{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .t-name span{font:400 10.5px/1 var(--mono);color:var(--faint);letter-spacing:.04em}
-.t-blurb{margin:5px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
-.t-eg{margin:4px 0 0;font:italic 400 14.5px/1.3 var(--serif);color:#c7d3dc}
+.t-blurb{margin:5px 0 0!important;font-size:13px!important;line-height:1.4}
+.t-eg{margin:4px 0 0!important;font:italic 400 14.5px/1.3 var(--serif)!important;color:#c7d3dc!important}
 .t-num{text-align:right;font:500 13px/1.35 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-num small{display:block;font-size:10.5px;color:var(--faint)}
 .t-num .odd{color:var(--c)}
@@ -142,9 +160,12 @@ button{font:inherit;color:inherit}
 .ctl{display:grid;gap:8px}
 .ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .ctl-head label,.ctl-head .lbl{font:600 13px/1.2 var(--body)}
-.ctl-head output{font:500 13px/1 var(--mono);color:var(--sun);font-variant-numeric:tabular-nums}
-.ctl .note{font-size:12px;color:var(--faint);margin:0}
+.ctl-head output{font:500 13px/1 var(--mono);color:var(--sun);font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:12px!important;color:var(--faint)!important;margin:0}
+#fine{display:grid;gap:16px}
+#fine:empty{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
 .seg button{padding:9px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--raise);text-align:left;cursor:pointer;font-size:13px;line-height:1.25}
 .seg button small{display:block;font:400 11px/1.3 var(--mono);color:var(--faint);margin-top:3px}
 .seg button[aria-pressed="true"]{border-color:var(--sun);background:rgba(255,212,94,.1)}
@@ -162,6 +183,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .presets button:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
 .presets button.on{color:var(--sun);border-color:rgba(255,212,94,.55)}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.switch .lbl{font:600 13px/1.2 var(--body)}
+.switch .note{display:block;margin-top:2px}
 .switch input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:#22344a;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
 .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .switch input:checked{background:var(--sun)}
@@ -175,6 +198,20 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .ticket p b{color:var(--ink)}
 .ticket .place{font:italic 400 20px/1.2 var(--serif);color:var(--ink)}
 
+.board{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.board li,.board-axis{display:grid;grid-template-columns:112px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.board li{padding:6px;border-radius:6px;cursor:pointer;font-size:13.5px}
+.board li:hover{background:rgba(255,255,255,.04)}
+.board li.on{background:rgba(255,212,94,.09)}
+.board .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .track{position:relative;height:10px;border-radius:2px;background:#132235}
+.board .track i{position:absolute;top:0;bottom:0;border-radius:2px}
+.board .track .one{position:absolute;top:-4px;bottom:-4px;left:60%;width:1.5px;background:var(--ink);opacity:.75}
+.board .pc{text-align:right;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
+.board-axis{padding:0 6px;font:400 10px/1 var(--mono);color:var(--faint)}
+.board-axis .ax{position:relative;height:12px}
+.board-axis .ax span{position:absolute;top:0;white-space:nowrap}
+
 .clist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
 .clist li{display:grid;grid-template-columns:minmax(0,1fr) 92px 60px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
 .clist .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -183,6 +220,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .clist .mini i.full{background:var(--sun)}
 .clist .pc{text-align:right;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums}
 .sub-h{font:600 12px/1.2 var(--body);color:var(--ink);margin:6px 0 0}
+.hosts{font:italic 400 17px/1.4 var(--serif)!important;color:var(--ink)!important;margin:0}
 
 .method{display:grid;gap:10px;font-size:13px;color:var(--mute)}
 .method p{font-size:13px}
@@ -190,48 +228,60 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .sources{margin:0;padding-left:18px;display:grid;gap:4px;font-size:12px}
 .foot{font:400 11px/1.5 var(--mono);color:var(--faint);padding-top:20px}
 
+@media (max-height:780px) and (min-width:861px){ .dek{display:none} .masthead h1{font-size:clamp(40px,4.4vw,64px)} .dream{padding-block:5px} }
 @media (max-width:860px){
   body{overflow:auto}
   .app{display:block;height:auto}
-  .stage{height:64svh;min-height:440px}
+  .stage{height:72svh;min-height:520px}
   .panel{height:auto;overflow:visible;border-left:0;border-top:1px solid var(--rule);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   .masthead{left:max(18px,env(safe-area-inset-left,0px));top:16px;max-width:calc(100% - 36px)}
   .masthead h1{font-size:clamp(38px,11vw,56px)}
-  .dek{font-size:13.5px}
-  .legend{display:none}
-  .hud{left:max(14px,env(safe-area-inset-left,0px));bottom:14px;max-width:calc(100% - 28px);gap:6px}
+  .dek,.legend{display:none}
+  .menu{top:auto!important;bottom:62px;left:0;right:0;width:auto;display:flex;overflow-x:auto;gap:6px;padding:0 max(14px,env(safe-area-inset-left,0px));scrollbar-width:none}
+  .menu::-webkit-scrollbar{display:none}
+  .menu-h{display:none}
+  .dream{flex:none;background:rgba(8,18,30,.78);border-color:rgba(190,215,235,.16);grid-template-columns:18px auto;gap:2px 8px;padding:7px 11px 7px 9px}
+  .dream svg{width:18px;height:18px;grid-row:span 2}
+  .dream .nm{font-size:13px}
+  .hud{left:max(14px,env(safe-area-inset-left,0px));right:14px;bottom:14px;max-width:none;justify-content:flex-start;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .hud::-webkit-scrollbar{display:none}
+  #bSpin{display:none}
   .btn{padding:8px 11px;font-size:12.5px}
-  .caption{bottom:auto;top:44%}
+  .caption{left:50%;width:calc(100% - 32px);bottom:auto;top:28%}
   .lot-top{left:max(18px,env(safe-area-inset-left,0px));right:18px;top:16px}
+  .stage::before{background:linear-gradient(180deg,rgba(5,11,20,.7) 0%,rgba(5,11,20,0) 30%,rgba(5,11,20,0) 70%,rgba(5,11,20,.7) 100%)}
 }
-@media (max-width:520px){ .dek{display:none} }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
 </head>
 <body>
 <div class="app">
-  <section class="stage" id="stage" aria-label="Interactive globe of the world's coastlines, graded by beach weather">
-    <canvas id="gl" tabindex="0" aria-label="3D globe. Drag to rotate, scroll or pinch to zoom, hover a coast for details."></canvas>
+  <section class="stage" id="stage" aria-label="Interactive globe of dream-home locations, graded by weather">
+    <canvas id="gl" tabindex="0" aria-label="3D globe. Drag to rotate, scroll or pinch to zoom, hover for details."></canvas>
 
     <header class="masthead" id="masthead">
       <div class="eyebrow">A planetary property survey · 2026</div>
-      <h1>Beachfront <em>for everyone?</em></h1>
-      <p class="dek"><b>8.3 billion people.</b> One ordinary three-bedroom house per family, in a single row along every ocean shore on Earth. Each glowing line is real coastline, colored by how good its beach weather is.</p>
+      <h1>Homes <em>for everyone?</em></h1>
+      <p class="dek"><b>8.3 billion people, 4.28 billion households.</b> Pick the home you'd want. The globe lights up every place it could go and checks whether there are enough to go around.</p>
     </header>
+
+    <nav class="menu" id="menu" aria-label="Dream homes">
+      <div class="menu-h">Choose a dream home</div>
+    </nav>
 
     <div class="legend" id="legend" aria-hidden="true"></div>
 
     <div class="caption" id="ringCap" hidden>
       <div class="big" id="ringBig">4.2 billion homes don't fit</div>
-      <p id="ringText">Their frontage would lap the equator 1,572 times.</p>
-      <small id="ringSmall">Each dot is 100,000 households still waiting for a lot</small>
+      <p id="ringText"></p>
+      <small id="ringSmall"></small>
     </div>
 
     <div class="hud" id="hud">
       <button class="btn" id="bSpin" aria-pressed="true" type="button"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.5 1.5v3h-3"/></svg>Spin</button>
       <button class="btn" id="bRings" aria-pressed="false" type="button"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.6"/><ellipse cx="8" cy="8" rx="7" ry="2.6" transform="rotate(-18 8 8)"/></svg>The waiting list</button>
-      <button class="btn primary" id="bLot" type="button"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8.5 8 3l6 5.5"/><path d="M3.5 7.5V13h9V7.5"/><path d="M7 13v-3h2v3"/></svg>Stand on a lot</button>
       <button class="btn" id="bReset" type="button">Reset view</button>
+      <button class="btn primary" id="bLot" type="button"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8.5 8 3l6 5.5"/><path d="M3.5 7.5V13h9V7.5"/><path d="M7 13v-3h2v3"/></svg>Stand on a lot</button>
     </div>
 
     <div class="tip" id="tip" hidden></div>
@@ -239,9 +289,9 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="lotui" id="lotui" hidden>
       <div class="lot-top">
         <div>
-          <div class="eyebrow" id="lotEyebrow">Lot No. 1 of 3.78 M</div>
+          <div class="eyebrow" id="lotEyebrow">Lot No. 1</div>
           <div class="lot-title" id="lotTitle">Paradise <em>frontage</em></div>
-          <p class="lot-sub" id="lotSub">Every house gets 15 m of shore. The row runs for 56,700 km, then the coast runs out.</p>
+          <p class="lot-sub" id="lotSub"></p>
         </div>
         <div class="chips" id="lotChips" role="group" aria-label="Weather grade of this lot"></div>
       </div>
@@ -253,95 +303,100 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     </div>
 
     <div class="fade" id="fade"></div>
-    <div class="loading" id="loading">Surveying 1.6 million km of coastline…</div>
+    <div class="loading" id="loading">Surveying 1.6 million km of coast, 1.4 million lakes and 8.5 million rivers…</div>
   </section>
 
   <aside class="panel" id="panel">
-    <section class="sec" aria-labelledby="h-verdict">
-      <h2 id="h-verdict">The verdict <span id="unitTag">families + single adults</span></h2>
-      <div class="verdict-no" id="verdictNo">No<em id="verdictEm">not even close</em></div>
-      <p class="odds-line"><span class="odds" id="odds">1 in 54</span><br><span id="oddsText">households would get a beachfront home. The other 4.2 billion wait in line.</span></p>
+    <section class="sec" aria-labelledby="dreamName">
+      <h2><span id="dreamCount">Dream 1 of 9</span><span class="aux" id="unitTag">families + single adults</span></h2>
+      <div class="dream-head"><svg id="dreamIcon" viewBox="0 0 20 20" aria-hidden="true"></svg><div class="dream-name" id="dreamName">Beachfront</div></div>
+      <p class="dream-def" id="dreamDef"></p>
+      <p class="dream-eg" id="dreamEg"></p>
+      <div class="verdict-no" id="verdictNo">No<em>not even close</em></div>
+      <p class="odds-line"><span class="odds no" id="odds">1 in 54</span><br><span id="oddsText"></span></p>
       <div class="meter">
-        <div class="bar" title="Share of homes that fit on the coast"><div class="fill" id="meterFill" style="width:1.85%"></div></div>
-        <div class="bar-cap"><span><b id="meterPct">1.85%</b> fit on the coast</span><span id="meterNeed">4.28 B homes needed</span></div>
+        <div class="bar"><div class="fill" id="meterFill"></div><div class="need" id="meterNeed" hidden></div></div>
+        <div class="bar-cap"><span id="meterL"></span><span id="meterR"></span></div>
       </div>
       <dl class="ledger">
-        <div><dt>Homes needed</dt><dd id="lNeed">4.28 B</dd></div>
-        <div><dt>Beachfront lots on Earth</dt><dd id="lLots">79.1 M</dd></div>
-        <div><dt>Shoreline counted</dt><dd id="lCoast">1.19 M km</dd></div>
-        <div><dt>Shoreline needed</dt><dd id="lNeedKm">64.2 M km</dd></div>
-        <div><dt>Shortfall</dt><dd id="lRatio">54× too little</dd></div>
+        <div><dt>Homes needed</dt><dd id="lNeed">—</dd></div>
+        <div><dt id="lHomesK">Lots that fit</dt><dd id="lHomes">—</dd></div>
+        <div><dt id="lResK">Shoreline counted</dt><dd id="lRes">—</dd></div>
+        <div><dt id="lResNeedK">Shoreline needed</dt><dd id="lResNeed">—</dd></div>
+        <div><dt id="lRatioK">Shortfall</dt><dd id="lRatio">—</dd></div>
       </dl>
-      <p class="aside" id="lineup">Lined up side by side, everyone's houses would stretch 64 million km: 43% of the way to the Sun.</p>
+      <p class="aside" id="aside"></p>
     </section>
 
-    <section class="sec" aria-labelledby="h-grades">
-      <h2 id="h-grades">The grades <span>tap to isolate</span></h2>
-      <p>Every stretch of shore is scored on its year-round beach weather: warm afternoons, dry air, low rain and clear skies. <b id="paraLine">Paradise has room for 3.78 M homes, about 7.3 M people.</b></p>
+    <section class="sec" aria-labelledby="gradeTitle">
+      <h2><span id="gradeTitle">Beach weather</span><span class="aux">tap a grade to isolate it</span></h2>
+      <p id="gradeIntro"></p>
       <div class="stack" id="stack" aria-hidden="true"></div>
       <div class="tiers" id="tiers"></div>
     </section>
 
     <section class="sec" aria-labelledby="h-terms">
       <h2 id="h-terms">Set the terms</h2>
+      <div id="fine"></div>
       <div class="ctl">
-        <div class="ctl-head"><span class="lbl" id="unitLbl">Who gets a house</span></div>
+        <div class="ctl-head"><span class="lbl" id="unitLbl">Who gets a home</span></div>
         <div class="seg" id="unitSeg" role="group" aria-labelledby="unitLbl"></div>
       </div>
-      <div class="ctl">
-        <div class="ctl-head"><label for="frontage">Lot frontage</label><output id="frontOut" for="frontage">15 m · 49 ft</output></div>
+      <div class="ctl" id="frontCtl">
+        <div class="ctl-head"><label for="frontage">Lot width</label><output id="frontOut" for="frontage">15 m · 49 ft</output></div>
         <input type="range" id="frontage" min="8" max="40" step="0.5" value="15">
-        <p class="note">A typical suburban lot is 15 m wide and about 52 m deep, roughly the US median for a new home (8,500 sq ft). Narrow lots get two-storey houses.</p>
+        <p class="note">A typical suburban lot is 15 m wide and 52 m deep, about the US median for a new home. Land-based homes add 30% for streets and parks.</p>
       </div>
-      <div class="ctl">
-        <div class="ctl-head"><label for="ruler">Measuring stick</label><output id="rulerOut" for="ruler">372 m → 1.63 M km</output></div>
-        <input type="range" id="ruler" min="0" max="1000" step="1" value="635">
-        <div class="ticks" id="ticks" aria-hidden="true"></div>
-        <div class="presets" id="presets"></div>
-        <p class="note">The coastline paradox: the finer you measure, the longer a coast gets. Even measured lot by lot, there is nowhere near enough.</p>
-      </div>
-      <label class="switch" for="sandy"><span><span class="lbl" style="font:600 13px/1.2 var(--body)">Sandy beaches only</span><br><span class="note" style="font-size:12px;color:var(--faint)">Drops cliffs, mangroves and mudflats. About 31% of ice-free shore is sand or gravel.</span></span><input type="checkbox" id="sandy"></label>
     </section>
 
     <section class="sec" aria-labelledby="h-draw">
       <h2 id="h-draw">Draw your lot</h2>
-      <p>Every household gets one ticket. Winners get a random beachfront lot from the grades you have switched on.</p>
+      <p id="drawIntro">Every household gets one ticket.</p>
       <div class="draw">
         <button class="btn primary" id="bDraw" type="button" style="justify-self:start">Draw a ticket</button>
         <div class="ticket" id="ticket" hidden></div>
       </div>
     </section>
 
+    <section class="sec" aria-labelledby="h-board">
+      <h2><span id="h-board">Every dream, side by side</span><span class="aux">tap to switch</span></h2>
+      <p>How many households each kind of home could serve at your settings. The white line is everyone.</p>
+      <div class="board-axis" aria-hidden="true"><span></span><div class="ax"><span style="left:0">1 in 1,000</span><span style="left:60%;transform:translateX(-50%)">everyone</span><span style="right:0">×100</span></div><span></span></div>
+      <ul class="board" id="board"></ul>
+    </section>
+
     <section class="sec" aria-labelledby="h-countries">
       <h2 id="h-countries">Country by country</h2>
-      <p id="cIntro">Could a country give each of its own households a lot on its own coast?</p>
-      <div class="sub-h">Most room</div>
+      <p id="cIntro"></p>
+      <p class="hosts" id="hosts"></p>
+      <div class="sub-h">Most room per household · over 1 M people</div>
       <ul class="clist" id="cTop"></ul>
-      <div class="sub-h">Least room · countries over 30 M people</div>
+      <div class="sub-h">Least room · over 30 M people</div>
       <ul class="clist" id="cBottom"></ul>
     </section>
 
     <section class="sec method" aria-labelledby="h-method">
       <h2 id="h-method">How this was measured</h2>
       <ol>
-        <li><b>Coastline.</b> Natural Earth's 1:10 million ocean coastline plus minor islands (943,000 km as drawn). Comparing it with the 1:50 million version gives each 5° tile a roughness (fractal dimension), which scales it to any measuring stick. The default matches the World Resources Institute's 1,634,701 km, measured on 1:250,000 maps.</li>
-        <li><b>Weather.</b> WorldClim 2.1 monthly normals (1970–2000) at 10 arc-minutes: daytime highs, rain, humidity and sunshine against clear sky. Each coast takes the lowest-lying climate cell near it, corrected to sea level.</li>
-        <li><b>Score.</b> Each month scores 0–1: highs of 23.5–29 °C score best, and muggy air, heavy rain and cloud each cut it. The 12-month average sets the grade: Paradise 80+, Excellent 68+, Good 55+, Fair 35+, Bracing below that. Frozen means the warmest month averages under 10 °C.</li>
-        <li><b>People.</b> UN World Population Prospects 2024: 8.30 B people in 2026, 2.4 B of them under 18. Assumes 55% of adults live as couples (the UN counts 63.5% of women aged 15–49 as married or in a union), giving 4.28 B families and single adults. Today's homes: 2.24 B housing units (UN-Habitat, 2023).</li>
-        <li><b>Sand.</b> Sandy share by continent from Luijendijk et al. 2018: Africa 66%, Asia 35%, North America 33%, Oceania 32%, South America 27%, Europe 22%.</li>
+        <li><b>Coast.</b> Natural Earth's 1:10 million ocean coastline plus minor islands. Comparing it with the 1:50 million version gives each 5° tile a roughness (fractal dimension), which scales it to any measuring stick; the default matches WRI's 1,634,701 km. Sunset coasts face the sea between southwest and northwest. Sea-and-summit coasts have ground 1,000 m high within 25 km.</li>
+        <li><b>Lakes and rivers.</b> HydroLAKES: 1.43 M lakes of 10 ha or more, 7.66 M km of shoreline. HydroRIVERS: 8.5 M reaches, 35.8 M km; the globe draws rivers above 500 m³/s, but every river counts. A riverfront lot sits on a river carrying at least 10 m³/s, roughly 20 m wide. Each kilometre of river has two banks.</li>
+        <li><b>Land.</b> WorldClim 2.1 elevation at 2.5 arc-minutes, about 4.6 km. A mountain view means ground at least 500, 1,000 or 2,000 m above you within about 25 km. Land-based lots add 30% for streets; a mansion estate adds 15%.</li>
+        <li><b>Dark skies.</b> NASA's city-lights map (the version shipped with three.js), blurred to about 40 km to stand in for sky glow. It predates today's LED lighting, so treat it as approximate.</li>
+        <li><b>Weather.</b> WorldClim 2.1 monthly normals (1970–2000). Beach weather rewards highs of 23.5–29 °C; living weather rewards highs of 20–27 °C and mild nights. Both cut for muggy air, heavy rain and cloud. Grades: Paradise 80+, Excellent 68+, Good 55+, Fair 35+, Bracing below that. Frozen means the warmest month averages under 10 °C.</li>
+        <li><b>People.</b> UN World Population Prospects 2024: 8.30 B people in 2026, 2.4 B of them under 18. Assumes 55% of adults live as couples, giving 4.28 B families and single adults. Today's homes: 2.24 B (UN-Habitat). Country populations are Natural Earth estimates scaled to 2026.</li>
       </ol>
-      <p>Not counted: lakes, rivers and sea-level rise. Ports, cliffs, protected land and the homes already there are only removed by the sandy-beach switch. Country populations are Natural Earth estimates scaled to 2026.</p>
+      <p>Not counted: farmland, forests, water supply, sea-level rise and the homes already standing. Sandy-beach shares by continent come from Luijendijk et al. 2018.</p>
       <ul class="sources">
-        <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> coastlines, land, bathymetry</li>
-        <li><a href="https://www.worldclim.org/data/worldclim21.html" target="_blank" rel="noopener">WorldClim 2.1</a> climate normals</li>
+        <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> coastlines, land, bathymetry, countries</li>
+        <li><a href="https://www.worldclim.org/data/worldclim21.html" target="_blank" rel="noopener">WorldClim 2.1</a> climate normals and elevation</li>
+        <li><a href="https://www.hydrosheds.org/products/hydrolakes" target="_blank" rel="noopener">HydroLAKES</a> and <a href="https://www.hydrosheds.org/products/hydrorivers" target="_blank" rel="noopener">HydroRIVERS</a> (HydroSHEDS)</li>
         <li><a href="https://files.wri.org/d8/s3fs-public/pdf/page_coastal.pdf" target="_blank" rel="noopener">WRI, Pilot Analysis of Global Ecosystems: Coastal (2001)</a></li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5923213" target="_blank" rel="noopener">Luijendijk et al., The State of the World's Beaches (2018)</a></li>
-        <li><a href="https://www.un.org/development/desa/pd/world-population-prospects-2024" target="_blank" rel="noopener">UN World Population Prospects 2024</a></li>
-        <li><a href="https://unhabitat.org/housing-data" target="_blank" rel="noopener">UN-Habitat housing data</a></li>
-        <li><a href="https://www.imagico.de/map/coastline_quality4_en.php" target="_blank" rel="noopener">OpenStreetMap coastline length (Imagico)</a></li>
-        <li><a href="https://www.nahb.org/blog/2026/07/median-lot-sizes-new-homes-2025" target="_blank" rel="noopener">NAHB median lot size, 2025</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4928945/" target="_blank" rel="noopener">Falchi et al., World Atlas of Artificial Night Sky Brightness (2016)</a></li>
+        <li><a href="https://ourworldindata.org/land-use" target="_blank" rel="noopener">Our World in Data, land use</a></li>
+        <li><a href="https://www.un.org/development/desa/pd/world-population-prospects-2024" target="_blank" rel="noopener">UN World Population Prospects 2024</a> · <a href="https://unhabitat.org/housing-data" target="_blank" rel="noopener">UN-Habitat housing data</a></li>
       </ul>
-      <div class="foot">Drag the globe to turn it · scroll or pinch to zoom · hover any coast for its weather</div>
+      <div class="foot">Drag the globe to turn it · scroll or pinch to zoom · hover anywhere for details · source on <a href="https://github.com/stephenkingston/homes" target="_blank" rel="noopener">GitHub</a></div>
     </section>
   </aside>
 </div>
@@ -355,121 +410,188 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 
-/* ------------------------------------------------------------------ model constants */
-const TIERS = [
-  { k: 'S', name: 'Paradise',  range: 'score 80+', color: '#ffd45e', blurb: 'Beach weather nearly every month: highs of 21–29 °C, dry air, steady sun.', eg: 'Canary Islands · Honolulu · Los Angeles · Gold Coast · Durban · Cabo', fly: [26, -98, 2.75] },
-  { k: 'A', name: 'Excellent', range: '68–80', color: '#ff9a52', blurb: 'Great most of the year, with a short cool, wet or muggy spell.', eg: 'Nassau · Sydney · Rio · Madeira · Algarve · Malta', fly: [-21, 132, 2.85] },
-  { k: 'B', name: 'Good',      range: '55–68', color: '#f2667c', blurb: 'Steamy tropics, and Mediterranean shores with cool, damp winters.', eg: 'Bali · Maldives · Barcelona · Athens · Lisbon · Hong Kong', fly: [2, 112, 2.85] },
-  { k: 'C', name: 'Fair',      range: '35–55', color: '#b36ad8', blurb: 'A real winter or a long monsoon. Lovely in season.', eg: 'Nice · Singapore · Tokyo · Boston · Seattle · Lagos', fly: [24, 128, 2.9] },
-  { k: 'D', name: 'Bracing',   range: 'under 35', color: '#5f86e6', blurb: 'Cool, grey and windy. Swimming is a dare.', eg: 'Brighton · Oslo · Vladivostok · Anchorage · Reykjavík', fly: [57, -28, 2.9] },
-  { k: 'F', name: 'Frozen',    range: 'polar', color: '#a9d4e6', blurb: 'Polar shore: the warmest month averages under 10 °C. Ice and tundra.', eg: 'Nuuk · Svalbard · Arctic Canada · Antarctica', fly: [72, -62, 3.0] },
+/* ------------------------------------------------------------------ the menu of dreams */
+const ICON = {
+  beach: '<path d="M6.5 10a3.5 3.5 0 0 1 7 0"/><path d="M2.5 13c1.6 0 1.6-1 3.1-1s1.6 1 3.1 1 1.6-1 3.1-1 1.6 1 3.1 1 1.6-1 2.6-1"/><path d="M2.5 16.5c1.6 0 1.6-1 3.1-1s1.6 1 3.1 1 1.6-1 3.1-1 1.6 1 3.1 1 1.6-1 2.6-1"/>',
+  postcard: '<path d="M2 12.5 7 5l3 4.2 2-2.2 5.5 5.5"/><path d="M2.5 16c1.6 0 1.6-1 3.1-1s1.6 1 3.1 1 1.6-1 3.1-1 1.6 1 3.1 1 1.6-1 2.6-1"/>',
+  lake: '<ellipse cx="10" cy="13.5" rx="7.5" ry="3"/><path d="M6.5 13.5h7"/><path d="M5 9 7 4.5 9 9z"/><path d="M7 9v2"/><path d="M12 9.5l1.5-3.5 1.5 3.5z"/>',
+  river: '<path d="M7 2c3.5 3-3.5 6 0 9s-3.5 5 0 7"/><path d="M13 2c3.5 3-3.5 6 0 9s-3.5 5 0 7"/>',
+  mountain: '<path d="M1.5 16.5 7.5 6.5 11 11.5l2-3 5.5 8z"/><path d="M6 9l1.5 1.3L9 9"/>',
+  weather: '<circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/>',
+  dark: '<path d="M13.8 12.8A5.6 5.6 0 0 1 7.2 4a6.2 6.2 0 1 0 6.6 8.8z"/><path d="M15 2.8l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
+  mansion: '<path d="M2 17.5h16"/><path d="M3.5 17.5V9L10 4.2 16.5 9v8.5"/><path d="M8 17.5v-4h4v4"/><path d="M6 10.2h.01M14 10.2h.01M10 8.2h.01"/>',
+  house: '<path d="M3 9.5 10 4l7 5.5"/><path d="M5 8.4V16h10V8.4"/><path d="M8.6 16v-3.8h2.8V16"/>',
+};
+const DREAMS = [
+  { id: 'beach', name: 'Beachfront', kind: 'coast', climate: 'beach', setting: 'beach',
+    def: 'A house on the first row of ocean shore.', eg: 'Canary Islands · Honolulu · Los Angeles · Gold Coast · Cabo' },
+  { id: 'postcard', name: 'Sea & summit', kind: 'coast', climate: 'beach', setting: 'postcard',
+    def: 'Beachfront with mountains behind you: ground 1,000 m high within 25 km. The postcard shot.', eg: 'Rio · Cape Town · Big Sur · Madeira · Hawaiʻi · Amalfi' },
+  { id: 'lake', name: 'Lakefront', kind: 'line', climate: 'home', setting: 'lake',
+    def: 'A house with its own dock, on the shore of one of Earth\'s 1.4 million lakes.', eg: 'Lake Geneva · Lake Tahoe · Lake Malawi · Lake Atitlán · Finland' },
+  { id: 'river', name: 'Riverfront', kind: 'line', climate: 'home', setting: 'river',
+    def: 'A house on the bank of a river big enough to paddle, about 20 m across or wider.', eg: 'The Loire · the Mekong · the Columbia · the Zambezi · the Danube' },
+  { id: 'mountain', name: 'Mountain view', kind: 'area', climate: 'home', setting: 'mountain',
+    def: '', eg: 'Cape Town · Denver · Kathmandu · Innsbruck · Medellín · Queenstown' },
+  { id: 'weather', name: 'Perfect weather', kind: 'area', climate: 'home', setting: 'spring', weather: true,
+    def: 'A house where the weather is Paradise-grade all year: highs of 20–27 °C, mild nights, dry air, steady sun.', eg: 'San Diego · Mexico City · Nairobi · Harare · Tenerife · Johannesburg' },
+  { id: 'dark', name: 'Dark skies', kind: 'area', climate: 'home', setting: 'night',
+    def: 'A house where the Milky Way shines overhead, with no city glow nearby.', eg: 'The Outback · Namibia · Patagonia · the Mongolian steppe · the Atacama' },
+  { id: 'mansion', name: 'A mansion', kind: 'area', climate: 'home', setting: 'estate',
+    def: '', eg: 'Anywhere that is not ice: desert, prairie, jungle or suburb' },
+  { id: 'house', name: 'A house, anywhere', kind: 'area', climate: 'home', setting: 'suburb',
+    def: 'An ordinary three-bedroom house on its own lot, anywhere people can live.', eg: 'The baseline: no view, no water, just a yard' },
 ];
+const DREAM = Object.fromEntries(DREAMS.map(d => [d.id, d]));
+const TIERS = [
+  { k: 'S', name: 'Paradise', range: '80+', color: '#ffd45e' },
+  { k: 'A', name: 'Excellent', range: '68–80', color: '#ff9a52' },
+  { k: 'B', name: 'Good', range: '55–68', color: '#f2667c' },
+  { k: 'C', name: 'Fair', range: '35–55', color: '#b36ad8' },
+  { k: 'D', name: 'Bracing', range: 'under 35', color: '#5f86e6' },
+  { k: 'F', name: 'Frozen', range: 'polar', color: '#a9d4e6' },
+];
+const TIER_TEXT = {
+  beach: [
+    ['Beach weather nearly every month: highs of 21–29 °C, dry air, steady sun.', 'Canary Islands · Honolulu · Los Angeles · Gold Coast · Durban · Cabo'],
+    ['Great most of the year, with a short cool, wet or muggy spell.', 'Nassau · Sydney · Rio · Madeira · Algarve · Malta'],
+    ['Steamy tropics, and Mediterranean shores with cool, damp winters.', 'Bali · Maldives · Barcelona · Athens · Lisbon · Hong Kong'],
+    ['A real winter or a long monsoon. Lovely in season.', 'Nice · Singapore · Tokyo · Boston · Seattle · Lagos'],
+    ['Cool, grey and windy. Swimming is a dare.', 'Brighton · Oslo · Vladivostok · Anchorage · Reykjavík'],
+    ['Polar shore: the warmest month averages under 10 °C. Ice and tundra.', 'Nuuk · Svalbard · Arctic Canada · Antarctica'],
+  ],
+  home: [
+    ['Eternal spring: highs of 20–27 °C year-round, mild nights, dry air, steady sun.', 'San Diego · Mexico City · Nairobi · Harare · Cape Town · Tenerife'],
+    ['Pleasant most of the year, with a short hot, cold or rainy spell.', 'Lisbon · Quito · Medellín · São Paulo · Buenos Aires · Honolulu'],
+    ['Comfortable half the year: hot summers, cool winters or a long wet season.', 'Madrid · Kunming · Phoenix · Delhi · Riyadh · Denver'],
+    ['Real winters or sticky tropical heat.', 'Paris · London · Tokyo · Singapore · Lagos · Chicago'],
+    ['Long, hard winters or brutal heat.', 'Moscow · Yakutsk · Anchorage · Winnipeg · Ulaanbaatar'],
+    ['Polar: the warmest month averages under 10 °C. Ice and tundra.', 'Greenland · Svalbard · Arctic Canada · Antarctica'],
+  ],
+};
 const WORLD_POP = 8.30e9;
 const UNITS = {
   families:  { n: 4.28e9, label: 'Families & single adults', sub: '4.28 B · your rule', plural: 'households', tag: 'families + single adults' },
-  dwellings: { n: 2.24e9, label: "Today's homes", sub: '2.24 B · UN-Habitat', plural: "of today's homes", tag: "today's housing stock" },
+  dwellings: { n: 2.24e9, label: "Today's homes", sub: '2.24 B · UN-Habitat', plural: 'homes', tag: "today's housing stock" },
   adults:    { n: 5.90e9, label: 'Every adult', sub: '5.90 B · 18 and over', plural: 'adults', tag: 'every adult' },
   people:    { n: 8.30e9, label: 'Every person', sub: '8.30 B · babies too', plural: 'people', tag: 'every person' },
 };
 const SANDY = { 'Africa': .66, 'Asia': .35, 'North America': .33, 'Oceania': .32, 'South America': .27, 'Europe': .22, 'Antarctica': 0, 'Seven seas (open ocean)': .31 };
-const EQUATOR_KM = 40075, AU_KM = 149.6e6, MOON_KM = 384400;
-const EPS_MAX = 100, EPS_MIN = 0.015; // measuring stick range, km
-
-const state = { unit: 'families', frontage: 15, eps: 0.372, on: [1, 1, 1, 1, 1, 0], sandy: false, focus: -1 };
+const EQUATOR_KM = 40075, AU_KM = 149.6e6, MOON_KM = 384400, ACRE = 4046.86;
+const EPS_MAX = 100, EPS_MIN = 0.015;
+const state = {
+  dream: 'beach', unit: 'families', frontage: 15, acres: 1,
+  eps: 0.372, sandy: false, sunset: false, lakeBig: false, creeks: false, peak: 1000, darkness: 1,
+  on: Object.fromEntries(DREAMS.map(d => [d.id, d.weather ? [1, 0, 0, 0, 0, 0] : [1, 1, 1, 1, 1, 0]])),
+  focus: -1,
+};
 
 /* ------------------------------------------------------------------ formatting */
 const cfmt = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
 const nf = new Intl.NumberFormat('en-US');
 const compact = n => cfmt.format(n).replace(/(\d)([KMBT])$/, '$1 $2');
-const km = n => compact(n) + ' km';
+const fmtRatio = c => c >= 100 ? `×${nf.format(Math.round(c))}` : c >= 10 ? `×${Math.round(c)}` : `×${c.toFixed(1)}`;
 const oneIn = c => {
   if (!(c > 0)) return 'Nobody';
-  if (c >= 1) return 'Everyone';
+  if (c >= 1) return fmtRatio(c);
   const n = 1 / c;
   return '1 in ' + (n < 10 ? n.toFixed(1).replace(/\.0$/, '') : nf.format(Math.round(n)));
 };
 const ll = (lat, lon) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
 const ft = m => Math.round(m * 3.28084);
+const kmU = (d, v) => d.kind === 'area' ? `${compact(v)} km²` : `${compact(v)} km`;
+const lotWord = d => d.id === 'mansion' ? 'estates' : 'lots';
 
 /* ------------------------------------------------------------------ boot */
 const stage = $('#stage'), canvas = $('#gl');
-let summary, cells, coastRecs;
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+let summary, cells, coastRecs, riverRecs, lakePts, land;
 try {
-  [summary, cells, coastRecs] = await Promise.all(['data/summary.json', 'data/cells.json', 'data/coast.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
+  [summary, cells, coastRecs, riverRecs, lakePts, land] = await Promise.all(['data/summary.json', 'data/cells.json', 'data/coast.json', 'data/rivers.json', 'data/lakes.json', 'data/land.json'].map(getJSON));
 } catch (e) {
-  $('#loading').textContent = 'The coastline data could not load. Reload the page to try again.';
+  $('#loading').textContent = 'The map data could not load. Reload the page to try again.';
   throw e;
 }
 const META = summary.meta, E10 = META.e10, EREF = META.eref;
 state.eps = EREF;
 const countries = summary.countries;
-const POP_SUM = countries.reduce((s, c) => s + c.pop, 0);
-const POP_SCALE = WORLD_POP / (META.popAll || POP_SUM);
-const LANDLOCKED = Math.max(0, (META.popAll || POP_SUM) - POP_SUM) * POP_SCALE;
+const POP_SCALE = WORLD_POP / META.popAll;
 for (const c of countries) {
   c.deff = c.km.map((k, i) => (c.ne[i] > 0 && k > 0) ? 1 + Math.log(k / c.ne[i]) / Math.log(E10 / EREF) : 1.3);
   c.sf = SANDY[c.ct] ?? .31;
   c.pop26 = c.pop * POP_SCALE;
+  c.area = c.land.reduce((a, b) => a + b, 0);
 }
-const sandyTier = TIERS.map((_, t) => {
-  if (t === 5) return 0;
-  let a = 0, b = 0;
-  for (const c of countries) { a += c.km[t] * c.sf; b += c.km[t]; }
-  return b ? a / b : .31;
-});
-function tierKm(t, eps) { let s = 0; for (const [d, l] of summary.tiers[t].dbins) s += l * Math.pow(E10 / eps, d - 1); return s; }
-function totalKm(eps) { let s = 0; for (let t = 0; t < 6; t++) s += tierKm(t, eps); return s; }
-function countryKm(c, t, eps) { return c.ne[t] * Math.pow(E10 / eps, c.deff[t] - 1); }
-function epsForTotal(target) { let lo = EPS_MIN / 10, hi = EPS_MAX * 10; for (let i = 0; i < 70; i++) { const m = Math.sqrt(lo * hi); if (totalKm(m) > target) lo = m; else hi = m; } return Math.sqrt(lo * hi); }
+function coastTotal(eps) { let s = 0; for (const c of countries) for (let t = 0; t < 6; t++) if (c.km[t]) s += c.km[t] * Math.pow(EREF / eps, c.deff[t] - 1); return s; }
+function epsForTotal(target) { let lo = EPS_MIN / 10, hi = EPS_MAX * 10; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (coastTotal(m) > target) lo = m; else hi = m; } return Math.sqrt(lo * hi); }
 const epsToP = e => 1000 * Math.log(e / EPS_MAX) / Math.log(EPS_MIN / EPS_MAX);
 const pToEps = p => EPS_MAX * Math.pow(EPS_MIN / EPS_MAX, p / 1000);
 
-function compute() {
-  const f = state.frontage / 1000;
-  const tiers = TIERS.map((_, i) => {
-    const k = tierKm(i, state.eps) * (state.sandy ? sandyTier[i] : 1);
-    return { km: k, homes: k / f };
-  });
-  const availKm = tiers.reduce((s, t, i) => s + (state.on[i] ? t.km : 0), 0);
-  const homes = availKm / f;
-  const need = UNITS[state.unit].n;
-  const coverage = homes / need;
-  const shortHomes = Math.max(0, need - homes);
-  return { f, tiers, availKm, homes, need, coverage, needKm: need * f, shortHomes, shortKm: shortHomes * f, pph: WORLD_POP / need, allKm: totalKm(state.eps) };
+/* ------------------------------------------------------------------ capacity model */
+function lotM2(d) { return d.id === 'mansion' ? state.acres * ACRE * 1.15 : state.frontage * 52 * 1.3; }
+function perUnit(d) { return d.kind === 'area' ? 1e6 / lotM2(d) : 1000 / state.frontage; }
+function areaKey(d) { return d.id === 'mountain' ? 'm' + state.peak : d.id === 'dark' ? 'd' + state.darkness : 'land'; }
+function unitsFor(d, c, t) {
+  if (d.kind === 'coast') {
+    const key = d.id === 'beach' ? (state.sunset ? 'sun' : 'km') : (state.sunset ? 'both' : 'sum');
+    let v = c[key][t]; if (!v) return 0;
+    v *= Math.pow(EREF / state.eps, c.deff[t] - 1);
+    if (state.sandy) v *= t === 5 ? 0 : c.sf;
+    return v;
+  }
+  if (d.id === 'lake') return c[state.lakeBig ? 'lakeBig' : 'lake'][t];
+  if (d.id === 'river') return c[state.creeks ? 'creek' : 'river'][t];
+  return c[areaKey(d)][t];
 }
+function compute(d) {
+  const per = perUnit(d), on = state.on[d.id];
+  const tiers = [0, 1, 2, 3, 4, 5].map(t => { let u = 0; for (const c of countries) u += unitsFor(d, c, t); return { u, homes: u * per }; });
+  const units = tiers.reduce((s, x, i) => s + (on[i] ? x.u : 0), 0);
+  const homes = units * per, need = UNITS[state.unit].n;
+  return { d, per, tiers, units, homes, need, coverage: homes / need, needUnits: need / per, shortHomes: Math.max(0, need - homes), pph: WORLD_POP / need };
+}
+function countryCap(d, c) { const on = state.on[d.id]; let u = 0; for (let t = 0; t < 6; t++) if (on[t]) u += unitsFor(d, c, t); return u * perUnit(d); }
 
-/* ------------------------------------------------------------------ three.js: renderer + globe */
+/* ------------------------------------------------------------------ renderer + globe */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(DPR);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 400);
-
 function ll2v(lat, lon, r = 1, out = new THREE.Vector3()) {
   const la = lat * DEG, lo = lon * DEG, c = Math.cos(la);
   return out.set(c * Math.cos(lo) * r, Math.sin(la) * r, -c * Math.sin(lo) * r);
 }
 function v2ll(v) { const r = v.length(); return { lat: Math.asin(v.y / r) / DEG, lon: Math.atan2(-v.z, v.x) / DEG }; }
 const hexV = h => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
-
 const texLoader = new THREE.TextureLoader();
 const loadTex = url => new Promise((res, rej) => texLoader.load(url, res, undefined, rej));
-const [earthTex, waterTex] = await Promise.all([loadTex('img/earth.jpg'), loadTex('img/water.png')]);
-for (const t of [earthTex, waterTex]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter; }
+const [earthTex, waterTex, classTex, lightsTex] = await Promise.all(['img/earth.jpg', 'img/water.png', 'img/classes.png', 'img/lights.jpg'].map(loadTex));
+for (const t of [earthTex, waterTex, lightsTex]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
+classTex.colorSpace = THREE.NoColorSpace; classTex.minFilter = THREE.NearestFilter; classTex.magFilter = THREE.NearestFilter; classTex.generateMipmaps = false;
 
 const sunDir = new THREE.Vector3(1, 0.4, 1).normalize();
-const globeU = { map: { value: earthTex }, water: { value: waterTex }, sunDir: { value: sunDir }, uTime: { value: 0 } };
+const VIS = [1, 1, 1, 1, 1, .14];
+const TCOL = TIERS.map(t => hexV(t.color));
+const globeU = {
+  map: { value: earthTex }, water: { value: waterTex }, classes: { value: classTex }, lights: { value: lightsTex },
+  sunDir: { value: sunDir }, uTime: { value: 0 }, uVis: { value: VIS }, uCol: { value: TCOL },
+  uArea: { value: 0 }, uMtn: { value: 2 }, uDark: { value: 1 }, uAreaK: { value: 0 }, uLightsK: { value: 1 },
+};
 const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), new THREE.ShaderMaterial({
   uniforms: globeU,
   vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP;
     void main(){ vUv = uv; vN = normal; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `uniform sampler2D map; uniform sampler2D water; uniform vec3 sunDir;
+  fragmentShader: `uniform sampler2D map; uniform sampler2D water; uniform sampler2D classes; uniform sampler2D lights;
+    uniform vec3 sunDir; uniform float uTime; uniform float uVis[6]; uniform vec3 uCol[6];
+    uniform float uArea; uniform float uMtn; uniform float uDark; uniform float uAreaK; uniform float uLightsK;
     varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       vec3 n = normalize(vN);
       vec3 col = texture2D(map, vUv).rgb;
@@ -477,13 +599,35 @@ const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), new THREE.Sha
       float ndl = dot(n, sunDir);
       float day = smoothstep(-0.16, 0.32, ndl);
       vec3 v = normalize(cameraPosition - vP);
-      vec3 h = normalize(sunDir + v);
-      float nh = max(dot(n, h), 0.0);
+      float m = 0.0; vec3 ac = vec3(0.0); float land = 0.0;
+      if (uAreaK > 0.001) {
+        vec2 ts = vec2(4096.0, 2048.0); vec2 p = vUv * ts - 0.5; vec2 f = fract(p); vec2 b = floor(p);
+        for (int k = 0; k < 4; k++) {
+          vec2 o = vec2(float(k - (k / 2) * 2), float(k / 2));
+          vec3 c = texture2D(classes, (b + o + 0.5) / ts).rgb * 255.0;
+          float wt = (o.x > 0.5 ? f.x : 1.0 - f.x) * (o.y > 0.5 ? f.y : 1.0 - f.y);
+          if (c.r > 250.0) continue;
+          int g = int(c.r / 40.0 + 0.5);
+          float member = uArea < 1.5 ? 1.0 : (uArea < 2.5 ? step(uMtn - 0.5, c.g / 80.0) : step(uDark - 0.5, c.b / 120.0));
+          float vis = uVis[g];
+          land += wt; m += wt * member * vis; ac += wt * member * vis * uCol[g];
+        }
+      }
       vec3 lit = col * (0.30 + 0.95 * max(ndl, 0.0));
-      float term = exp(-pow(ndl * 4.2, 2.0));
-      lit += vec3(1.0, 0.46, 0.22) * term * 0.10;
+      lit += vec3(1.0, 0.46, 0.22) * exp(-pow(ndl * 4.2, 2.0)) * 0.10;
       vec3 night = col * vec3(0.10, 0.13, 0.20) + vec3(0.004, 0.008, 0.02);
       lit = mix(night, lit, day);
+      lit *= 1.0 - uAreaK * land * 0.5;
+      if (m > 0.0) {
+        vec3 tint = ac / max(m, 1e-3);
+        vec2 q = vUv * vec2(5200.0, 2600.0); vec2 qi = floor(q); float h = hash(qi);
+        float dotL = step(0.86, h) * smoothstep(0.32, 0.0, length(fract(q) - 0.5)) * (0.6 + 0.4 * sin(uTime * (1.0 + h * 3.0) + h * 30.0));
+        vec3 glowC = tint * (0.55 * day + 0.8 * (1.0 - day)) + tint * dotL * (0.4 + 1.1 * (1.0 - day));
+        lit = mix(lit, lit * 0.35 + glowC, clamp(m, 0.0, 1.0) * uAreaK);
+      }
+      float L = texture2D(lights, vUv).r;
+      lit += vec3(1.0, 0.76, 0.42) * L * L * 0.95 * (1.0 - day) * uLightsK * (1.0 - w * 0.6);
+      float nh = max(dot(n, normalize(sunDir + v)), 0.0);
       lit += (vec3(1.0, 0.86, 0.62) * pow(nh, 160.0) * 0.55 + vec3(1.0, 0.72, 0.48) * pow(nh, 18.0) * 0.05) * w * day;
       float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
       lit += vec3(0.30, 0.58, 0.95) * fres * (0.10 + 0.42 * day);
@@ -491,8 +635,7 @@ const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), new THREE.Sha
     }`
 }));
 scene.add(globe);
-
-const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.13, 96, 48), new THREE.ShaderMaterial({
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.13, 96, 48), new THREE.ShaderMaterial({
   uniforms: { sunDir: { value: sunDir } },
   vertexShader: `varying vec3 vNV; varying vec3 vNW;
     void main(){ vNV = normalize(normalMatrix * normal); vNW = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -505,52 +648,78 @@ const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.13, 96, 48), new THREE.Sh
       gl_FragColor = vec4(col * g * (0.18 + 1.35 * lit), 1.0);
     }`,
   side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-}));
-scene.add(atmo);
-
-// stars
+})));
 {
   const n = 2600, pos = new Float32Array(n * 3), sz = new Float32Array(n), sd = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = 90;
-    const s = Math.sqrt(1 - u * u);
-    pos.set([Math.cos(th) * s * r, u * r, Math.sin(th) * s * r], i * 3);
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([Math.cos(th) * s * 90, u * 90, Math.sin(th) * s * 90], i * 3);
     sz[i] = Math.pow(Math.random(), 6) * 3.2 + 0.6; sd[i] = Math.random();
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
-  g.setAttribute('aD', new THREE.BufferAttribute(sd, 1));
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.BufferAttribute(sz, 1)); g.setAttribute('aD', new THREE.BufferAttribute(sd, 1));
   scene.add(new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: { uTime: globeU.uTime, uDpr: { value: DPR } },
     vertexShader: `attribute float aS; attribute float aD; uniform float uTime; uniform float uDpr; varying float vA;
       void main(){ vA = 0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * (0.6 + aD * 1.8) + aD * 40.0)); gl_PointSize = aS * uDpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `varying float vA; void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; gl_FragColor = vec4(vec3(0.85,0.9,1.0) * vA * smoothstep(0.5, 0.0, d), 1.0); }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vec3(0.85,0.9,1.0) * vA * smoothstep(0.5, 0.0, d), 1.0); }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   })));
 }
 
-/* ------------------------------------------------------------------ coastline: instanced screen-space ribbons */
-const coastU = {
-  uRes: { value: new THREE.Vector2(1, 1) }, uWidth: { value: 2.4 * DPR }, uSun: { value: sunDir }, uTime: globeU.uTime,
-  uVis: { value: [1, 1, 1, 1, 1, .16] }, uCol: { value: TIERS.map(t => hexV(t.color)) }, uReveal: { value: REDUCED ? 1.2 : 0 },
-};
-{
+/* ------------------------------------------------------------------ ribbons: coast and rivers */
+const ribbonVS = `attribute vec3 aA; attribute vec3 aB; attribute float aT; attribute float aF;
+  uniform vec2 uRes; uniform float uWidth; uniform vec3 uSun; uniform float uTime; uniform float uVis[6]; uniform vec3 uCol[6];
+  uniform float uReveal; uniform float uK; uniform float uMask; uniform float uOther; uniform float uRiver;
+  varying float vSide; varying vec3 vCol;
+  float hash(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
+  void main(){
+    int ti = int(aT + 0.5);
+    float h = hash(float(gl_InstanceID));
+    float sel = 1.0;
+    if (uRiver < 0.5 && uMask > 0.5) { int fm = int(aF + 0.5); int mk = int(uMask + 0.5); sel = (fm & mk) == mk ? 1.0 : uOther; }
+    float vis = uVis[ti] * sel * uK;
+    float rv = smoothstep(h * 0.85, h * 0.85 + 0.15, uReveal);
+    vec4 ca = projectionMatrix * viewMatrix * vec4(aA, 1.0);
+    vec4 cb = projectionMatrix * viewMatrix * vec4(aB, 1.0);
+    vec2 sa = ca.xy / ca.w * uRes * 0.5, sb = cb.xy / cb.w * uRes * 0.5;
+    vec2 d = sb - sa; float L = length(d);
+    d = L > 1e-5 ? d / L : vec2(1.0, 0.0);
+    vec2 nrm = vec2(-d.y, d.x);
+    bool isB = position.x > 0.5;
+    vec4 c = isB ? cb : ca;
+    vec3 p = isB ? aB : aA;
+    float w = uWidth * (uRiver > 0.5 ? (0.45 + 0.28 * aF) : (0.6 + 0.4 * clamp(vis, 0.0, 1.0)));
+    c.xy += (nrm * position.y * w + d * (isB ? 0.5 : -0.5) * w) / (uRes * 0.5) * c.w;
+    gl_Position = c;
+    vec3 n = normalize(p);
+    float fade = smoothstep(0.0, 0.2, dot(n, normalize(cameraPosition - p)));
+    float night = 1.0 - smoothstep(-0.25, 0.2, dot(n, uSun));
+    float tw = 0.82 + 0.18 * sin(uTime * (1.2 + hash(float(gl_InstanceID) + 3.1) * 2.6) + h * 40.0);
+    vCol = uCol[ti] * vis * fade * rv * (1.0 + 0.4 * night) * mix(1.0, tw, night * 0.9);
+    vSide = position.y;
+  }`;
+const ribbonFS = `varying float vSide; varying vec3 vCol;
+  void main(){ float s = abs(vSide); gl_FragColor = vec4(vCol * (exp(-s * s * 6.5) + exp(-s * s * 1.8) * 0.32), 1.0); }`;
+const reveal = { value: REDUCED ? 1.2 : 0 };
+const resU = { value: new THREE.Vector2(1, 1) };
+const MAXBLEND = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
+function makeRibbons(recs, river) {
   const tIdx = { S: 0, A: 1, B: 2, C: 3, D: 4, F: 5 };
-  let nseg = 0; for (const r of coastRecs) nseg += Math.max(0, r[0].length - 1);
-  const A = new Float32Array(nseg * 3), B = new Float32Array(nseg * 3), T = new Float32Array(nseg);
-  const v = new THREE.Vector3(); const R = 1.0016; let k = 0;
-  for (const r of coastRecs) {
-    const ts = r[0], n = ts.length; let x = 0, y = 0, px = 0, py = 0, pt = 0;
+  let nseg = 0; for (const r of recs) nseg += Math.max(0, r[0].length - 1);
+  const A = new Float32Array(nseg * 3), B = new Float32Array(nseg * 3), T = new Float32Array(nseg), F = new Float32Array(nseg);
+  const v = new THREE.Vector3(), R = river ? 1.0012 : 1.0016, SC = river ? 100 : 1000; let k = 0;
+  for (const r of recs) {
+    const ts = r[0], n = ts.length; let x = 0, y = 0, px = 0, py = 0, pt = 0, pf = 0;
     for (let i = 0; i < n; i++) {
-      x += r[1 + i * 2]; y += r[2 + i * 2];
-      const lon = x / 1000, lat = y / 1000, t = tIdx[ts[i]];
+      x += r[2 + i * 2]; y += r[3 + i * 2];
+      const lon = x / SC, lat = y / SC;
       if (i > 0 && Math.abs(lon - px) < 90) {
         ll2v(py, px, R, v); A[k * 3] = v.x; A[k * 3 + 1] = v.y; A[k * 3 + 2] = v.z;
         ll2v(lat, lon, R, v); B[k * 3] = v.x; B[k * 3 + 1] = v.y; B[k * 3 + 2] = v.z;
-        T[k] = pt; k++;
+        T[k] = pt; F[k] = river ? r[1] : pf; k++;
       }
-      px = lon; py = lat; pt = t;
+      px = lon; py = lat; pt = tIdx[ts[i]]; pf = river ? 0 : +r[1][i];
     }
   }
   const g = new THREE.InstancedBufferGeometry();
@@ -559,45 +728,48 @@ const coastU = {
   g.setAttribute('aA', new THREE.InstancedBufferAttribute(A.subarray(0, k * 3), 3));
   g.setAttribute('aB', new THREE.InstancedBufferAttribute(B.subarray(0, k * 3), 3));
   g.setAttribute('aT', new THREE.InstancedBufferAttribute(T.subarray(0, k), 1));
+  g.setAttribute('aF', new THREE.InstancedBufferAttribute(F.subarray(0, k), 1));
   g.instanceCount = k;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: coastU,
-    vertexShader: `attribute vec3 aA; attribute vec3 aB; attribute float aT;
-      uniform vec2 uRes; uniform float uWidth; uniform vec3 uSun; uniform float uTime; uniform float uVis[6]; uniform vec3 uCol[6]; uniform float uReveal;
-      varying float vSide; varying vec3 vCol;
-      float hash(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
+  const U = { uRes: resU, uWidth: { value: 2.4 * DPR }, uSun: { value: sunDir }, uTime: globeU.uTime, uVis: { value: VIS }, uCol: { value: TCOL },
+    uReveal: reveal, uK: { value: 0 }, uMask: { value: 0 }, uOther: { value: 0.1 }, uRiver: { value: river ? 1 : 0 } };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: ribbonVS, fragmentShader: ribbonFS, ...MAXBLEND }));
+  m.frustumCulled = false; m.renderOrder = 2; scene.add(m);
+  return U;
+}
+const coastU = makeRibbons(coastRecs, false);
+const riverU = makeRibbons(riverRecs, true);
+
+// lakes: a constellation of glowing points
+const lakeU = { uVis: { value: VIS }, uCol: { value: TCOL }, uK: { value: 0 }, uBig: { value: 0 }, uDpr: { value: DPR }, uSun: { value: sunDir }, uReveal: reveal };
+{
+  const n = lakePts.length, pos = new Float32Array(n * 3), aT = new Float32Array(n), aK = new Float32Array(n), aKB = new Float32Array(n);
+  const v = new THREE.Vector3();
+  lakePts.forEach((p, i) => { ll2v(p[0], p[1], 1.0015, v); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; aT[i] = p[2]; aK[i] = p[3]; aKB[i] = p[4]; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aT', new THREE.BufferAttribute(aT, 1));
+  g.setAttribute('aK', new THREE.BufferAttribute(aK, 1)); g.setAttribute('aKB', new THREE.BufferAttribute(aKB, 1));
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: lakeU,
+    vertexShader: `attribute float aT; attribute float aK; attribute float aKB;
+      uniform float uVis[6]; uniform vec3 uCol[6]; uniform float uK; uniform float uBig; uniform float uDpr; uniform vec3 uSun; uniform float uReveal;
+      varying vec3 vCol;
       void main(){
         int ti = int(aT + 0.5);
-        float vis = uVis[ti];
-        float h = hash(float(gl_InstanceID));
-        float rv = smoothstep(h * 0.85, h * 0.85 + 0.15, uReveal);
-        vec4 ca = projectionMatrix * viewMatrix * vec4(aA, 1.0);
-        vec4 cb = projectionMatrix * viewMatrix * vec4(aB, 1.0);
-        vec2 sa = ca.xy / ca.w * uRes * 0.5, sb = cb.xy / cb.w * uRes * 0.5;
-        vec2 d = sb - sa; float L = length(d);
-        d = L > 1e-5 ? d / L : vec2(1.0, 0.0);
-        vec2 nrm = vec2(-d.y, d.x);
-        bool isB = position.x > 0.5;
-        vec4 c = isB ? cb : ca;
-        vec3 p = isB ? aB : aA;
-        float w = uWidth * (0.6 + 0.4 * vis);
-        c.xy += (nrm * position.y * w + d * (isB ? 0.5 : -0.5) * w) / (uRes * 0.5) * c.w;
-        gl_Position = c;
-        vec3 n = normalize(p);
-        float facing = dot(n, normalize(cameraPosition - p));
-        float fade = smoothstep(0.0, 0.2, facing);
+        float k = uBig > 0.5 ? aKB : aK;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vec3 n = normalize(position);
+        float fade = smoothstep(0.0, 0.2, dot(n, normalize(cameraPosition - position)));
         float night = 1.0 - smoothstep(-0.25, 0.2, dot(n, uSun));
-        float tw = 0.82 + 0.18 * sin(uTime * (1.2 + hash(float(gl_InstanceID) + 3.1) * 2.6) + h * 40.0);
-        vCol = uCol[ti] * vis * fade * rv * (1.0 + 0.4 * night) * mix(1.0, tw, night * 0.9);
-        vSide = position.y;
+        float h = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453);
+        float rv = smoothstep(h * 0.85, h * 0.85 + 0.15, uReveal);
+        gl_PointSize = (k > 0.0 && uK > 0.01) ? (1.0 + min(sqrt(k), 30.0) * 0.085) * uDpr * (3.2 / -mv.z) * 1.6 : 0.0;
+        vCol = uCol[ti] * uVis[ti] * uK * fade * rv * (1.0 + 0.5 * night);
       }`,
-    fragmentShader: `varying float vSide; varying vec3 vCol;
-      void main(){ float s = abs(vSide); float core = exp(-s * s * 6.5); float glow = exp(-s * s * 1.8) * 0.32; gl_FragColor = vec4(vCol * (core + glow), 1.0); }`,
-    transparent: true, depthWrite: false, depthTest: true,
-    blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    fragmentShader: `varying vec3 vCol; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vCol * (exp(-d * d * 30.0) * 1.1 + exp(-d * d * 8.0) * 0.35), 1.0); }`,
+    ...MAXBLEND,
   }));
-  m.frustumCulled = false; m.renderOrder = 2;
-  scene.add(m);
+  pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
 }
 
 /* ------------------------------------------------------------------ the waiting list: a ring system of homeless houses */
@@ -626,19 +798,17 @@ let ringPoints;
         float k = clamp(uProg * 1.7 - aS * 0.7, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
         float r = mix(1.0, aR, k);
         float ang = aA + uTime * 0.16 / pow(aR, 1.5) - (1.0 - k) * 2.2;
-        vec3 p = vec3(cos(ang) * r, aY * k, sin(ang) * r);
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec4 mv = modelViewMatrix * vec4(cos(ang) * r, aY * k, sin(ang) * r, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = (1.1 + aS * 1.9) * uDpr * (7.5 / -mv.z);
         vC = mix(vec3(1.0, 0.86, 0.5), vec3(1.0, 0.52, 0.42), smoothstep(1.5, 3.1, aR)) * (0.65 + 0.35 * fract(aS * 17.0));
         vK = k;
       }`,
     fragmentShader: `uniform float uAlpha; varying vec3 vC; varying float vK;
-      void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard; gl_FragColor = vec4(vC * smoothstep(0.5, 0.05, d) * uAlpha * (0.4 + 0.6 * vK), 1.0); }`,
+      void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vC * smoothstep(0.5, 0.05, d) * uAlpha * (0.4 + 0.6 * vK), 1.0); }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
-  ringPoints.frustumCulled = false;
-  ringGroup.add(ringPoints);
+  ringPoints.frustumCulled = false; ringGroup.add(ringPoints);
   const disc = new THREE.Mesh(new THREE.RingGeometry(1.4, 3.25, 256, 1), new THREE.ShaderMaterial({
     uniforms: ringU,
     vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -648,65 +818,52 @@ let ringPoints;
         float r = length(vP);
         float m = band(r, 1.42, 1.72) * 0.8 + band(r, 1.80, 2.32) + band(r, 2.38, 2.52) * 0.35 + band(r, 2.62, 3.05) * 0.65 + band(r, 3.12, 3.22) * 0.2;
         m *= 0.75 + 0.25 * sin(r * 160.0) * sin(r * 37.0);
-        vec3 col = mix(vec3(1.0, 0.8, 0.45), vec3(0.95, 0.45, 0.45), smoothstep(1.5, 3.1, r));
-        gl_FragColor = vec4(col * m * 0.075 * uAlpha * smoothstep(0.3, 1.0, uProg), 1.0);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.8, 0.45), vec3(0.95, 0.45, 0.45), smoothstep(1.5, 3.1, r)) * m * 0.075 * uAlpha * smoothstep(0.3, 1.0, uProg), 1.0);
       }`,
     side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
-  disc.rotation.x = -Math.PI / 2;
-  ringGroup.add(disc);
+  disc.rotation.x = -Math.PI / 2; ringGroup.add(disc);
 }
 
 /* ------------------------------------------------------------------ lottery marker */
 const marker = new THREE.Group(); marker.visible = false; scene.add(marker);
 const markerU = { uTime: globeU.uTime, uCol: { value: hexV('#ffd45e') } };
-{
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.16, 6, 1, true).translate(0, 0.08, 0), new THREE.ShaderMaterial({
-    uniforms: markerU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `varying float vY; void main(){ vY = position.y / 0.16; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uCol; varying float vY; void main(){ gl_FragColor = vec4(uCol * (1.0 - vY) * 1.4, 1.0); }`,
-  }));
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.004, 0.05, 48, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: markerU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uCol; uniform float uTime; varying vec2 vP;
-      void main(){ float r = length(vP) / 0.05; float t = fract(uTime * 0.6); float w = exp(-pow((r - t) * 9.0, 2.0)) * (1.0 - t); float core = smoothstep(0.2, 0.0, r); gl_FragColor = vec4(uCol * (w * 1.3 + core), 1.0); }`,
-  }));
-  marker.add(beam, ring);
-}
+marker.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.16, 6, 1, true).translate(0, 0.08, 0), new THREE.ShaderMaterial({
+  uniforms: markerU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying float vY; void main(){ vY = position.y / 0.16; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 uCol; varying float vY; void main(){ gl_FragColor = vec4(uCol * (1.0 - vY) * 1.4, 1.0); }`,
+})));
+marker.add(new THREE.Mesh(new THREE.RingGeometry(0.004, 0.05, 48, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: markerU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 uCol; uniform float uTime; varying vec2 vP;
+    void main(){ float r = length(vP) / 0.05; float t = fract(uTime * 0.6); float w = exp(-pow((r - t) * 9.0, 2.0)) * (1.0 - t); gl_FragColor = vec4(uCol * (w * 1.3 + smoothstep(0.2, 0.0, r)), 1.0); }`,
+})));
 function placeMarker(lat, lon, color) {
   const p = ll2v(lat, lon, 1.001);
-  marker.position.copy(p);
-  marker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
-  markerU.uCol.value = hexV(color);
-  marker.visible = true;
+  marker.position.copy(p); marker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize());
+  markerU.uCol.value = hexV(color); marker.visible = true;
 }
 
 /* ------------------------------------------------------------------ globe camera + controls */
 const view = { lat: 20, lon: -38, dist: 5.6, tLat: 20, tLon: -38, tDist: 3.35, spin: !REDUCED, idle: 0, fly: null };
 const HOME = { lat: 20, lon: -38, dist: 3.35 };
-function fitDist(radius = 1, frac = 0.8) {
-  const hv = camera.fov * DEG / 2, hh = Math.atan(Math.tan(hv) * camera.aspect);
-  return radius / Math.sin(Math.min(hv, hh) * frac);
-}
+function fitDist(radius = 1, frac = 0.8) { const hv = camera.fov * DEG / 2, hh = Math.atan(Math.tan(hv) * camera.aspect); return radius / Math.sin(Math.min(hv, hh) * frac); }
 const pointers = new Map(); let dragMoved = 0, pinch0 = 0, pinchDist0 = 0;
-const raycaster = new THREE.Raycaster(); const ndc = new THREE.Vector2(); const hitSphere = new THREE.Sphere(new THREE.Vector3(), 1); const hitP = new THREE.Vector3();
-let mode = 'globe';
-
-function wrapLon(x) { return ((x + 540) % 360) - 180; }
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitSphere = new THREE.Sphere(new THREE.Vector3(), 1), hitP = new THREE.Vector3();
+let mode = 'globe', ringTarget = 0;
+const wrapLon = x => ((x + 540) % 360) - 180;
 function flyTo(lat, lon, dist, dur = 1.7) {
-  const dl = wrapLon(lon - view.lon);
-  view.fly = { t: 0, dur: REDUCED ? 0.01 : dur, from: { lat: view.lat, lon: view.lon, dist: view.dist }, to: { lat, lon: view.lon + dl, dist } };
+  view.fly = { t: 0, dur: REDUCED ? 0.01 : dur, from: { lat: view.lat, lon: view.lon, dist: view.dist }, to: { lat, lon: view.lon + wrapLon(lon - view.lon), dist } };
   view.idle = 0;
 }
 function updateGlobeCam(dt) {
   if (view.fly) {
     const F = view.fly; F.t += dt / F.dur; const k = ease(Math.min(1, F.t));
-    const arc = Math.sin(Math.PI * k) * 0.55;
     view.lat = lerp(F.from.lat, F.to.lat, k); view.lon = lerp(F.from.lon, F.to.lon, k);
-    view.dist = lerp(F.from.dist, F.to.dist, k) + arc;
+    view.dist = lerp(F.from.dist, F.to.dist, k) + Math.sin(Math.PI * k) * 0.55;
     view.tLat = view.lat; view.tLon = view.lon; view.tDist = F.to.dist;
-    if (F.t >= 1) { view.fly = null; view.tDist = F.to.dist; }
+    if (F.t >= 1) view.fly = null;
   } else {
     view.idle += dt;
     if (view.spin && !ringTarget && pointers.size === 0 && view.idle > 2.5) view.tLon += dt * 4.2 * (view.dist / 3.4);
@@ -714,19 +871,16 @@ function updateGlobeCam(dt) {
     view.lat = lerp(view.lat, view.tLat, k); view.lon = lerp(view.lon, view.tLon, k); view.dist = lerp(view.dist, view.tDist, 1 - Math.pow(0.004, dt));
   }
   ll2v(view.lat, view.lon, view.dist, camera.position);
-  camera.up.set(0, 1, 0);
-  camera.lookAt(0, 0, 0);
-  // the sun sits up-left of the viewer, so the right limb falls into dusk
+  camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
   const fwd = camera.position.clone().normalize();
   const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize();
   const up = new THREE.Vector3().crossVectors(fwd, right);
   sunDir.copy(fwd).multiplyScalar(0.46).addScaledVector(right, -0.8).addScaledVector(up, 0.4).normalize();
-  coastU.uWidth.value = DPR * clamp(2.9 - (view.dist - 1.6) * 0.22, 1.7, 3.0);
+  const w = DPR * clamp(2.9 - (view.dist - 1.6) * 0.22, 1.7, 3.0);
+  coastU.uWidth.value = w; riverU.uWidth.value = w * 1.25;
 }
-
 canvas.addEventListener('pointerdown', e => {
-  canvas.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragMoved = 0; view.fly = null; view.idle = 0;
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); pinchDist0 = mode === 'globe' ? view.tDist : LOT.tDist; }
   canvas.classList.add('dragging');
@@ -738,20 +892,14 @@ canvas.addEventListener('pointermove', e => {
   dragMoved += Math.abs(dx) + Math.abs(dy);
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (pinch0 > 0) { if (mode === 'globe') view.tDist = clamp(pinchDist0 * pinch0 / d, 1.35, 12); else LOT.tDist = clamp(pinchDist0 * pinch0 / d, 18, 240); }
+    if (pinch0 > 0) { if (mode === 'globe') view.tDist = clamp(pinchDist0 * pinch0 / d, 1.35, 12); else LOT.tDist = clamp(pinchDist0 * pinch0 / d, 18, 400); }
     return;
   }
-  if (mode === 'globe') {
-    const s = 0.16 * (view.dist - 1) / 2.3;
-    view.tLon -= dx * s; view.tLat = clamp(view.tLat + dy * s, -82, 82);
-    $('#tip').hidden = true;
-  } else {
-    LOT.tAz -= dx * 0.005; LOT.tEl = clamp(LOT.tEl + dy * 0.004, 0.03, 1.25); LOT.idle = 0;
-  }
+  if (mode === 'globe') { const s = 0.16 * (view.dist - 1) / 2.3; view.tLon -= dx * s; view.tLat = clamp(view.tLat + dy * s, -82, 82); $('#tip').hidden = true; }
+  else { LOT.tAz -= dx * 0.005; LOT.tEl = clamp(LOT.tEl + dy * 0.004, -0.05, 1.25); LOT.idle = 0; }
 });
 const endPtr = e => {
-  const p = pointers.get(e.pointerId);
-  pointers.delete(e.pointerId);
+  const p = pointers.get(e.pointerId); pointers.delete(e.pointerId);
   if (pointers.size < 2) pinch0 = 0;
   if (!pointers.size) canvas.classList.remove('dragging');
   if (p && dragMoved < 6 && mode === 'globe') hover(e.clientX, e.clientY, true);
@@ -761,60 +909,86 @@ canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && 
 canvas.addEventListener('wheel', e => {
   e.preventDefault(); view.fly = null; view.idle = 0;
   const f = Math.exp(clamp(e.deltaY, -120, 120) * 0.0016);
-  if (mode === 'globe') view.tDist = clamp(1 + (view.tDist - 1) * f, 1.35, 12); else LOT.tDist = clamp(LOT.tDist * f, 18, 240);
+  if (mode === 'globe') view.tDist = clamp(1 + (view.tDist - 1) * f, 1.35, 12); else LOT.tDist = clamp(LOT.tDist * f, 18, 400);
 }, { passive: false });
 canvas.addEventListener('keydown', e => {
+  if (mode !== 'globe') return;
   const step = { ArrowLeft: [0, -8], ArrowRight: [0, 8], ArrowUp: [6, 0], ArrowDown: [-6, 0] }[e.key];
-  if (step && mode === 'globe') { e.preventDefault(); view.tLat = clamp(view.tLat + step[0], -82, 82); view.tLon += step[1]; view.idle = 0; }
-  if ((e.key === '+' || e.key === '=') && mode === 'globe') view.tDist = clamp(1 + (view.tDist - 1) * 0.8, 1.35, 12);
-  if (e.key === '-' && mode === 'globe') view.tDist = clamp(1 + (view.tDist - 1) * 1.25, 1.35, 12);
+  if (step) { e.preventDefault(); view.tLat = clamp(view.tLat + step[0], -82, 82); view.tLon += step[1]; view.idle = 0; }
+  if (e.key === '+' || e.key === '=') view.tDist = clamp(1 + (view.tDist - 1) * 0.8, 1.35, 12);
+  if (e.key === '-') view.tDist = clamp(1 + (view.tDist - 1) * 1.25, 1.35, 12);
 });
 
-/* ------------------------------------------------------------------ hover: nearest graded coast */
-const cellIndex = new Map();
-cells.forEach((c, i) => { const key = Math.floor(c[0]) * 400 + Math.floor(c[1]); (cellIndex.get(key) || cellIndex.set(key, []).get(key)).push(i); });
-function nearestCell(lat, lon, maxDeg = 1.4) {
+/* ------------------------------------------------------------------ hover lookups */
+const keyOf = (la, lo) => Math.floor(la) * 400 + Math.floor(lo);
+function indexCells(list) { const m = new Map(); list.forEach((c, i) => { const k = keyOf(c[0], c[1]); (m.get(k) || m.set(k, []).get(k)).push(i); }); return m; }
+const coastIdx = indexCells(cells.coast), waterIdx = indexCells(cells.water);
+const landIdx = new Map(); land.cells.forEach((c, i) => landIdx.set(keyOf(c[0], c[1]), i));
+const landTiersBy = land.cells.map(() => []); land.tiers.forEach(r => landTiersBy[r[0]].push(r));
+function nearest(list, idx, lat, lon, maxDeg, ok) {
   let best = -1, bd = maxDeg * maxDeg; const cl = Math.cos(lat * DEG);
   for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-    const la = Math.floor(lat) + a; let lo = Math.floor(lon) + b; if (lo < -180) lo += 360; if (lo >= 180) lo -= 360;
-    const list = cellIndex.get(la * 400 + lo); if (!list) continue;
-    for (const i of list) {
-      const c = cells[i]; const dla = c[0] - lat, dlo = wrapLon(c[1] - lon) * cl; const d = dla * dla + dlo * dlo;
-      if (d < bd) { bd = d; best = i; }
-    }
+    let lo = Math.floor(lon) + b; if (lo < -180) lo += 360; if (lo >= 180) lo -= 360;
+    const l = idx.get((Math.floor(lat) + a) * 400 + lo); if (!l) continue;
+    for (const i of l) { const c = list[i]; if (ok && !ok(c)) continue; const dla = c[0] - lat, dlo = wrapLon(c[1] - lon) * cl, d = dla * dla + dlo * dlo; if (d < bd) { bd = d; best = i; } }
   }
   return best;
 }
+function landCellNear(lat, lon) {
+  for (let r = 0; r <= 2; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+    let lo = Math.floor(lon) + b; if (lo < -180) lo += 360; if (lo >= 180) lo -= 360;
+    const i = landIdx.get((Math.floor(lat) + a) * 400 + lo); if (i !== undefined) return i;
+  }
+  return -1;
+}
 const RAMP = ['#1a2a3d', '#243552', '#35406a', '#4d4579', '#6a4b80', '#8d5279', '#b75f6a', '#de7a5c', '#f3a356', '#ffd45e'];
-function monthsHTML(str) {
+function monthsHTML(str, cap) {
   const L = 'JFMAMJJASOND';
-  return `<div class="months">${[...str].map((d, i) => `<span style="background:${RAMP[+d]}">${L[i]}</span>`).join('')}</div><div class="months-cap"><span>beach weather by month</span><span>poor → ideal</span></div>`;
+  return `<div class="months">${[...str].map((d, i) => `<span style="background:${RAMP[+d]}">${L[i]}</span>`).join('')}</div><div class="months-cap"><span>${cap}</span><span>poor → ideal</span></div>`;
 }
-function cellLots(c) {
-  const ctry = countries[c[10]];
-  const scale = totalKm(state.eps) / META.total;
-  const s = state.sandy ? (c[2] === 5 ? 0 : (ctry ? ctry.sf : .31)) : 1;
-  return c[3] * scale * s * 1000 / state.frontage;
-}
+const COAST_COL = () => state.dream === 'beach' ? (state.sunset ? 4 : 3) : (state.sunset ? 6 : 5);
+const WATER_COL = () => state.dream === 'lake' ? (state.lakeBig ? 4 : 3) : (state.creeks ? 6 : 5);
+const AREA_COL = () => ({ land: 2, m500: 3, m1000: 4, m2000: 5, d1: 6, d2: 7 })[areaKey(DREAM[state.dream])];
 function hover(x, y, tap = false) {
-  const tip = $('#tip');
+  const tip = $('#tip'), d = DREAM[state.dream];
   const r = canvas.getBoundingClientRect();
   ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   if (!raycaster.ray.intersectSphere(hitSphere, hitP)) { tip.hidden = true; return; }
   const { lat, lon } = v2ll(hitP);
-  const tol = clamp(0.5 * (view.dist - 1), 0.35, 1.6);
-  const i = nearestCell(lat, lon, tol);
-  if (i < 0) { tip.hidden = true; return; }
-  const c = cells[i], T = TIERS[c[2]], ctry = countries[c[10]];
-  const lots = cellLots(c);
-  tip.innerHTML = `<span class="grade" style="color:${T.color}"><b style="background:${T.color}">${T.k}</b>${T.name}${state.on[c[2]] ? '' : ' · not counted'}</span>
-    <div class="where">${ctry ? ctry.n : 'Remote island'}</div><div class="coord">${ll(c[0], c[1])} · score ${c[4] == null ? '—' : Math.round(c[4])}/100</div>
-    <div class="facts">Highs <b>${c[5] == null ? '—' : Math.round(c[5])}–${c[6] == null ? '—' : Math.round(c[6])} °C</b> · rain <b>${c[7] == null ? '—' : nf.format(c[7])} mm</b>/yr · <b>${c[8] ?? 0}</b> great beach months<br>
-    This 1° stretch: <b>${nf.format(Math.round(c[3] * totalKm(state.eps) / META.total))} km</b> of shore, <b>${compact(lots)}</b> lots</div>${monthsHTML(c[9])}`;
-  tip.hidden = false;
-  const sr = stage.getBoundingClientRect();
-  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const tol = clamp(0.5 * (view.dist - 1), 0.35, 1.6), per = perUnit(d);
+  let html = '';
+  if (d.kind === 'coast') {
+    const col = COAST_COL(), i = nearest(cells.coast, coastIdx, lat, lon, tol, c => c[col] > 0);
+    if (i < 0) { tip.hidden = true; return; }
+    const c = cells.coast[i], T = TIERS[c[2]], ct = countries[c[7]];
+    const km = c[col] * Math.pow(EREF / state.eps, (ct ? ct.deff[c[2]] : 1.3) - 1) * (state.sandy ? (c[2] === 5 ? 0 : ct ? ct.sf : .31) : 1);
+    html = `<span class="grade" style="color:${T.color}"><b style="background:${T.color}">${T.k}</b>${T.name} beach weather${state.on[d.id][c[2]] ? '' : ' · not counted'}</span>
+      <div class="where">${ct ? ct.n : 'Remote island'}</div><div class="coord">${ll(c[0], c[1])}${c[8] != null ? ` · beach score ${Math.round(c[8])}/100` : ''}</div>
+      <div class="facts">${c[9] != null ? `Highs <b>${Math.round(c[9])}–${Math.round(c[10])} °C</b> · rain <b>${nf.format(c[11])} mm</b>/yr · <b>${c[12]}</b> great beach months<br>` : ''}
+      This 1° stretch: <b>${nf.format(Math.round(km))} km</b> of ${d.id === 'postcard' ? 'sea-and-summit ' : ''}${state.sunset ? 'sunset-facing ' : ''}shore, <b>${compact(km * per)}</b> lots</div>${c[13] ? monthsHTML(c[13], 'beach weather by month') : ''}`;
+  } else {
+    let km = 0, t = -1, li = -1;
+    if (d.kind === 'line') {
+      const col = WATER_COL(), i = nearest(cells.water, waterIdx, lat, lon, tol, c => c[col] > 0);
+      if (i < 0) { tip.hidden = true; return; }
+      const c = cells.water[i]; km = c[col]; t = c[2]; li = landCellNear(c[0], c[1]);
+    } else {
+      li = landCellNear(lat, lon);
+      if (li < 0 || Math.abs(land.cells[li][0] - lat) > 1.2) { tip.hidden = true; return; }
+      const col = AREA_COL(); let best = 0;
+      for (const row of landTiersBy[li]) { if (row[col] > best) { best = row[col]; t = row[1]; } km += row[col]; }
+      if (t < 0) t = landTiersBy[li][0] ? landTiersBy[li][0][1] : 3;
+    }
+    const L = li >= 0 ? land.cells[li] : null, T = TIERS[t], ct = L ? countries[L[8]] : null;
+    const what = d.id === 'lake' ? 'of lakeshore' : d.id === 'river' ? 'of riverbank' : d.id === 'mountain' ? `with a ${nf.format(state.peak)} m mountain view` : d.id === 'dark' ? 'under dark skies' : 'of livable land';
+    html = `<span class="grade" style="color:${T.color}"><b style="background:${T.color}">${T.k}</b>${T.name} living weather${state.on[d.id][t] ? '' : ' · not counted'}</span>
+      <div class="where">${ct ? ct.n : 'Open water'}</div><div class="coord">${L ? `${ll(L[0], L[1])} · living score ${L[2]}/100${L[9] > 0 ? ` · ground to ${nf.format(L[9])} m nearby` : ''}` : ''}</div>
+      <div class="facts">${L ? `Highs <b>${L[3]}–${L[4]} °C</b> · coldest nights <b>${L[5]} °C</b> · rain <b>${nf.format(L[6])} mm</b>/yr<br>` : ''}
+      This 1° square: <b>${nf.format(Math.round(km))} ${d.kind === 'area' ? 'km²' : 'km'}</b> ${what}, <b>${compact(km * per)}</b> ${lotWord(d)}</div>${L ? monthsHTML(L[7], 'living weather by month') : ''}`;
+  }
+  tip.innerHTML = html; tip.hidden = false;
+  const sr = stage.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
   let tx = x - sr.left + 18, ty = y - sr.top + 18;
   if (tx + w > sr.width - 12) tx = x - sr.left - w - 18;
   if (ty + h > sr.height - 12) ty = y - sr.top - h - 18;
@@ -822,46 +996,73 @@ function hover(x, y, tap = false) {
   if (tap) { clearTimeout(hover.t); hover.t = setTimeout(() => { tip.hidden = true; }, 6000); }
 }
 
-/* ------------------------------------------------------------------ the lot: a street-level diorama */
-const LOT = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, 0.3, 4000), az: -1.05, el: 0.13, dist: 58, tAz: -1.05, tEl: 0.1, tDist: 58, target: new THREE.Vector3(0, 7.5, -27), tier: 0, idle: 0, root: null, built: '' };
+/* ------------------------------------------------------------------ the lot: street-level dioramas */
+const LOT = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, 0.3, 9000), az: -1.05, el: 0.1, dist: 58, tAz: -1.05, tEl: 0.1, tDist: 58,
+  target: new THREE.Vector3(0, 7.5, -27), tier: 0, idle: 0, root: null, built: '', cam0: null };
 const WX = [
-  { top: '#1f6fc4', hor: '#a6d6f0', sun: '#fff1d8', sunI: 3.2, hemi: 1.15, shallow: '#5fe3d8', deep: '#0b6fa0', sand: '#f2deb0', yard: '#e0cf9e', veg: 'palm', fog: [320, 1700], lights: 0, houses: ['#fff5e6', '#ffd9c4', '#cdeee4', '#ffe7a6', '#d8e7ff', '#f8cadd', '#ffffff'], roof: ['#df7158', '#5a8fb8', '#f0a35a', '#4f9c8a', '#e7e1d6'], beach: 1, sunPos: [70, 85, 60] },
-  { top: '#2f7bc4', hor: '#b2d9ec', sun: '#fff3df', sunI: 3.0, hemi: 1.1, shallow: '#52d2cd', deep: '#0f6892', sand: '#ecd8a8', yard: '#b2bb7e', veg: 'palm2', fog: [280, 1500], lights: 0, houses: ['#fff7ee', '#fbd8c6', '#cfe9f2', '#f6e3a8', '#e3f0d6', '#ffffff'], roof: ['#c9604a', '#476f9a', '#d69443', '#5c8f78'], beach: 1, sunPos: [60, 80, 55] },
-  { top: '#4c8dc6', hor: '#d6e6ea', sun: '#fff0dc', sunI: 2.6, hemi: 1.05, shallow: '#4abcba', deep: '#165f82', sand: '#e4d1a2', yard: '#93ab68', veg: 'mixed', fog: [240, 1300], lights: 0.05, houses: ['#f7f1e6', '#f3d9c9', '#d5e5ea', '#ebe0b9', '#ffffff', '#e8d6e8'], roof: ['#b85a44', '#4f6b8a', '#a66a3c', '#6a6a6a'], beach: 1, sunPos: [55, 70, 50] },
-  { top: '#7094b4', hor: '#d0d9de', sun: '#f3efe6', sunI: 1.9, hemi: 1.0, shallow: '#3f9c9e', deep: '#1b4e67', sand: '#d7c79f', yard: '#6f9156', veg: 'broad', fog: [180, 1000], lights: 0.25, houses: ['#efeae0', '#c9d3d9', '#e6d2c0', '#b9c6b0', '#ffffff'], roof: ['#565b61', '#7a4a3c', '#3f5266'], beach: 0, sunPos: [40, 55, 40] },
-  { top: '#808e99', hor: '#bec7cc', sun: '#e9edf0', sunI: 1.15, hemi: 0.95, shallow: '#4f7d7f', deep: '#25434f', sand: '#bcb3a0', yard: '#5f7556', veg: 'pine', fog: [120, 720], lights: 0.8, houses: ['#a8372f', '#ebe4d2', '#2f5070', '#d8b24a', '#4d6c55'], roof: ['#34383c', '#4d4a45'], beach: 0, sunPos: [30, 35, 40] },
-  { top: '#a9bdcc', hor: '#e4ebef', sun: '#fdfbf6', sunI: 1.35, hemi: 1.15, shallow: '#5d8796', deep: '#284252', sand: '#eef2f4', yard: '#f4f7f9', veg: 'snowpine', fog: [100, 620], lights: 1, houses: ['#a8372f', '#2f5070', '#d8b24a', '#ebe4d2'], roof: ['#f4f7f9'], beach: 0, sunPos: [-40, 22, 60], snow: 1, ice: 1 },
+  { top: '#1f6fc4', hor: '#a6d6f0', sun: '#fff1d8', sunI: 3.2, hemi: 1.15, shallow: '#5fe3d8', deep: '#0b6fa0', sand: '#f2deb0', yard: '#cfc58e', grass: '#9fb764', veg: 'palm', fog: [320, 1700], lights: 0, houses: ['#fff5e6', '#ffd9c4', '#cdeee4', '#ffe7a6', '#d8e7ff', '#f8cadd', '#ffffff'], roof: ['#df7158', '#5a8fb8', '#f0a35a', '#4f9c8a', '#e7e1d6'], beach: 1, sunPos: [70, 85, 60] },
+  { top: '#2f7bc4', hor: '#b2d9ec', sun: '#fff3df', sunI: 3.0, hemi: 1.1, shallow: '#52d2cd', deep: '#0f6892', sand: '#ecd8a8', yard: '#b2bb7e', grass: '#8db25c', veg: 'palm2', fog: [280, 1500], lights: 0, houses: ['#fff7ee', '#fbd8c6', '#cfe9f2', '#f6e3a8', '#e3f0d6', '#ffffff'], roof: ['#c9604a', '#476f9a', '#d69443', '#5c8f78'], beach: 1, sunPos: [60, 80, 55] },
+  { top: '#4c8dc6', hor: '#d6e6ea', sun: '#fff0dc', sunI: 2.6, hemi: 1.05, shallow: '#4abcba', deep: '#165f82', sand: '#e4d1a2', yard: '#93ab68', grass: '#7fa457', veg: 'mixed', fog: [240, 1300], lights: 0.05, houses: ['#f7f1e6', '#f3d9c9', '#d5e5ea', '#ebe0b9', '#ffffff', '#e8d6e8'], roof: ['#b85a44', '#4f6b8a', '#a66a3c', '#6a6a6a'], beach: 1, sunPos: [55, 70, 50] },
+  { top: '#7094b4', hor: '#d0d9de', sun: '#f3efe6', sunI: 1.9, hemi: 1.0, shallow: '#3f9c9e', deep: '#1b4e67', sand: '#d7c79f', yard: '#6f9156', grass: '#6f9156', veg: 'broad', fog: [180, 1000], lights: 0.25, houses: ['#efeae0', '#c9d3d9', '#e6d2c0', '#b9c6b0', '#ffffff'], roof: ['#565b61', '#7a4a3c', '#3f5266'], beach: 0, sunPos: [40, 55, 40] },
+  { top: '#808e99', hor: '#bec7cc', sun: '#e9edf0', sunI: 1.15, hemi: 0.95, shallow: '#4f7d7f', deep: '#25434f', sand: '#bcb3a0', yard: '#5f7556', grass: '#5f7556', veg: 'pine', fog: [120, 720], lights: 0.8, houses: ['#a8372f', '#ebe4d2', '#2f5070', '#d8b24a', '#4d6c55'], roof: ['#34383c', '#4d4a45'], beach: 0, sunPos: [30, 35, 40] },
+  { top: '#a9bdcc', hor: '#e4ebef', sun: '#fdfbf6', sunI: 1.35, hemi: 1.15, shallow: '#5d8796', deep: '#284252', sand: '#eef2f4', yard: '#f4f7f9', grass: '#f4f7f9', veg: 'snowpine', fog: [100, 620], lights: 1, houses: ['#a8372f', '#2f5070', '#d8b24a', '#ebe4d2'], roof: ['#f4f7f9'], beach: 0, sunPos: [-40, 22, 60], snow: 1, ice: 1 },
 ];
+const SETTINGS = {
+  beach: { water: 'ocean' }, postcard: { water: 'ocean', peaks: 'behind' }, lake: { water: 'lake', hills: 1 }, river: { water: 'river', hills: 1 },
+  mountain: { peaks: 'ahead', back: 1 }, spring: { hills: 1, blossom: 1 }, night: { hills: 1, night: 1 }, estate: { hills: 1, mansion: 1 }, suburb: { hills: 1 },
+};
 const lotHemi = new THREE.HemisphereLight(0xffffff, 0x887755, 1);
 const lotSun = new THREE.DirectionalLight(0xffffff, 3);
 lotSun.castShadow = true; lotSun.shadow.mapSize.set(2048, 2048);
-Object.assign(lotSun.shadow.camera, { left: -150, right: 150, top: 110, bottom: -110, near: 1, far: 700 });
+Object.assign(lotSun.shadow.camera, { left: -170, right: 170, top: 130, bottom: -130, near: 1, far: 900 });
 lotSun.shadow.bias = -0.0005; lotSun.shadow.normalBias = 0.05;
 LOT.scene.add(lotHemi, lotSun, lotSun.target);
 const lotU = { uTime: { value: 0 } };
-
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3(0, 1, 0) } },
+  uniforms: { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3(0, 1, 0) }, uNight: { value: 0 }, uTime: lotU.uTime },
   vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`,
-  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunC; uniform vec3 uSunD; varying vec3 vD;
-    void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = mix(uHor, uTop, pow(smoothstep(-0.02, 0.55, h), 0.75)); c = mix(c, uHor * 0.92, smoothstep(0.0, -0.2, h));
-      float s = max(dot(d, normalize(uSunD)), 0.0); c += uSunC * (pow(s, 900.0) * 6.0 + pow(s, 14.0) * 0.22); gl_FragColor = vec4(c, 1.0);
+  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunC; uniform vec3 uSunD; uniform float uNight; uniform float uTime; varying vec3 vD;
+    float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    void main(){
+      vec3 d = normalize(vD); float h = d.y;
+      vec3 c = mix(uHor, uTop, pow(smoothstep(-0.02, 0.55, h), 0.75)); c = mix(c, uHor * 0.92, smoothstep(0.0, -0.2, h));
+      float s = max(dot(d, normalize(uSunD)), 0.0);
+      if (uNight > 0.5) {
+        vec3 bn = normalize(vec3(0.33, 0.62, 0.5));
+        float band = exp(-pow(dot(d, bn) * 5.5, 2.0));
+        float dust = noise(d * 9.0) * 0.6 + noise(d * 23.0) * 0.4;
+        float up = smoothstep(-0.05, 0.25, h);
+        c += vec3(0.42, 0.38, 0.52) * band * (0.35 + 0.9 * dust) * up;
+        c -= vec3(0.12) * band * smoothstep(0.55, 0.8, noise(d * 14.0 + 3.0)) * up;
+        vec3 g = d * 260.0; vec3 gi = floor(g); float st = hash(gi);
+        float tw = 0.7 + 0.3 * sin(uTime * (1.0 + st * 4.0) + st * 50.0);
+        float star = step(0.993 - band * 0.012, st) * smoothstep(0.55, 0.0, length(fract(g) - 0.5)) * tw;
+        c += vec3(0.95, 0.95, 1.0) * star * smoothstep(-0.02, 0.15, h) * 1.6;
+        c += vec3(0.9, 0.92, 1.0) * (pow(s, 2200.0) * 3.0 + pow(s, 40.0) * 0.08);
+      } else {
+        c += uSunC * (pow(s, 900.0) * 6.0 + pow(s, 14.0) * 0.22);
+      }
+      gl_FragColor = vec4(max(c, 0.0), 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
   side: THREE.BackSide, depthWrite: false,
 });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1;
 LOT.scene.add(sky);
-
 const waterMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: lotU.uTime, uShallow: { value: new THREE.Color() }, uDeep: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3() }, uFog: { value: new THREE.Color() }, uFogN: { value: 200 }, uFogF: { value: 1200 } },
-  vertexShader: `uniform float uTime; varying vec3 vW; varying vec3 vN;
+  uniforms: { uTime: lotU.uTime, uShallow: { value: new THREE.Color() }, uDeep: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uSunD: { value: new THREE.Vector3() },
+    uFog: { value: new THREE.Color() }, uFogN: { value: 200 }, uFogF: { value: 1200 }, uAmp: { value: 1 }, uShore: { value: -10 }, uFlow: { value: 0 }, uDepthZ: { value: 150 } },
+  vertexShader: `uniform float uTime; uniform float uAmp; uniform float uFlow; varying vec3 vW; varying vec3 vN;
     void main(){
       vec4 wp = modelMatrix * vec4(position, 1.0);
       float z = wp.z, x = wp.x;
-      float amp = 0.35 + 0.65 * smoothstep(-12.0, 30.0, z);
+      float amp = (0.35 + 0.65 * smoothstep(-12.0, 30.0, z)) * uAmp;
       float p1 = z * 0.11 + uTime * 1.1 + sin(x * 0.02) * 0.8, p2 = z * 0.27 + x * 0.06 + uTime * 1.7, p3 = x * 0.35 - z * 0.15 + uTime * 2.3;
+      if (uFlow > 0.5) { p1 = x * 0.15 - uTime * 2.2 + z * 0.3; p2 = x * 0.41 - uTime * 3.1 - z * 0.5; p3 = x * 0.9 + z * 0.7 - uTime * 4.0; }
       float h = (0.32 * sin(p1) + 0.12 * sin(p2) + 0.06 * sin(p3)) * amp;
       float dz = (0.32 * 0.11 * cos(p1) + 0.12 * 0.27 * cos(p2) - 0.06 * 0.15 * cos(p3)) * amp;
       float dx = (0.12 * 0.06 * cos(p2) + 0.06 * 0.35 * cos(p3)) * amp;
@@ -869,19 +1070,26 @@ const waterMat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
   fragmentShader: `uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSky; uniform vec3 uSunC; uniform vec3 uSunD; uniform vec3 uFog; uniform float uFogN; uniform float uFogF;
-    varying vec3 vW; varying vec3 vN;
+    uniform float uAmp; uniform float uShore; uniform float uFlow; uniform float uDepthZ; varying vec3 vW; varying vec3 vN;
     void main(){
       vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
-      vec3 col = mix(uShallow, uDeep, smoothstep(-10.0, 150.0, vW.z));
+      float depth = uFlow > 0.5 ? 1.0 - abs(vW.z - uShore) / 16.0 : smoothstep(uShore, uShore + uDepthZ, vW.z);
+      vec3 col = mix(uShallow, uDeep, clamp(depth, 0.0, 1.0));
       float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
       col = mix(col, uSky, fres * 0.6);
       vec3 h = normalize(normalize(uSunD) + v); float nh = max(dot(n, h), 0.0);
       col += uSunC * (pow(nh, 220.0) * 2.4 + pow(nh, 26.0) * 0.1);
-      float shore = 1.0 - smoothstep(-11.0, -1.5, vW.z);
-      float bands = smoothstep(0.62, 1.0, 0.5 + 0.5 * sin(vW.z * 1.15 + uTime * 1.5 + sin(vW.x * 0.13) * 1.6));
-      float foam = clamp(shore * (0.25 + 0.75 * bands), 0.0, 1.0);
-      col = mix(col, vec3(0.97), foam * 0.8);
-      float a = mix(0.5, 0.96, smoothstep(-11.0, 8.0, vW.z)); a = max(a, foam * 0.92);
+      float foam = 0.0, a = 0.94;
+      if (uFlow > 0.5) {
+        float streak = smoothstep(0.86, 1.0, 0.5 + 0.5 * sin(vW.x * 0.22 - uTime * 2.4 + sin(vW.z * 0.21 + vW.x * 0.013) * 1.3));
+        col = mix(col, vec3(0.92), streak * 0.07);
+      } else if (uAmp > 0.6) {
+        float shore = 1.0 - smoothstep(uShore - 1.0, uShore + 8.5, vW.z);
+        float bands = smoothstep(0.62, 1.0, 0.5 + 0.5 * sin(vW.z * 1.15 + uTime * 1.5 + sin(vW.x * 0.13) * 1.6));
+        foam = clamp(shore * (0.25 + 0.75 * bands), 0.0, 1.0);
+        a = mix(0.5, 0.96, smoothstep(uShore - 1.0, uShore + 18.0, vW.z));
+      }
+      col = mix(col, vec3(0.97), foam * 0.8); a = max(a, foam * 0.92);
       col = mix(col, uFog, smoothstep(uFogN, uFogF, length(cameraPosition - vW)));
       gl_FragColor = vec4(col, a);
       #include <tonemapping_fragment>
@@ -889,7 +1097,6 @@ const waterMat = new THREE.ShaderMaterial({
     }`,
   transparent: true,
 });
-
 function prismGeo() {
   const v = []; const P = (...a) => v.push(...a);
   const tri = (x, flip) => { const a = [x, 0, -.5], b = [x, 0, .5], c = [x, 1, 0]; if (flip) { P(...a); P(...c); P(...b); } else { P(...a); P(...b); P(...c); } };
@@ -901,16 +1108,11 @@ function prismGeo() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
 }
 const GEO = {
-  box: new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0),
-  prism: prismGeo(),
-  plane: new THREE.PlaneGeometry(1, 1),
+  box: new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), prism: prismGeo(), plane: new THREE.PlaneGeometry(1, 1),
   trunk: (() => { const g = new THREE.CylinderGeometry(.15, .26, 1, 7, 8).translate(0, .5, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + 1.4 * y * y); } g.computeVertexNormals(); return g; })(),
   frond: (() => { const g = new THREE.PlaneGeometry(1, 1, 6, 1).rotateX(-Math.PI / 2).translate(.5, 0, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, p.getZ(i) * (1 - .85 * x) * (0.4 + 2.2 * x * (1 - x))); p.setY(i, -0.42 * x * x); } g.computeVertexNormals(); return g; })(),
-  cone: new THREE.ConeGeometry(1, 1, 8).translate(0, .5, 0),
-  ball: new THREE.IcosahedronGeometry(1, 1),
-  shrub: new THREE.IcosahedronGeometry(1, 0),
-  canopy: new THREE.ConeGeometry(1.35, .5, 12, 1, true).translate(0, .25, 0),
-  pole: new THREE.CylinderGeometry(.035, .035, 1, 5).translate(0, .5, 0),
+  cone: new THREE.ConeGeometry(1, 1, 8).translate(0, .5, 0), ball: new THREE.IcosahedronGeometry(1, 1), shrub: new THREE.IcosahedronGeometry(1, 0),
+  canopy: new THREE.ConeGeometry(1.35, .5, 12, 1, true).translate(0, .25, 0), pole: new THREE.CylinderGeometry(.035, .035, 1, 5).translate(0, .5, 0),
   floe: new THREE.CylinderGeometry(1, 1, 1, 7).translate(0, .5, 0),
 };
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -924,120 +1126,206 @@ function batch(geo, mat, list, cast = true, receive = false) {
   return m;
 }
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const Y0 = 0.9; // yard height
+function vnoise(seed) {
+  const R = rng(seed), P = new Float32Array(1024); for (let i = 0; i < 1024; i++) P[i] = R();
+  const h = (i, j) => P[(((i * 73856093) ^ (j * 19349663)) >>> 0) & 1023];
+  return (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
+}
+const Y0 = 0.9;
 const sandY = z => Y0 - (z + 30) * 0.045;
-
+function mountains(root, zNear, zFar, peak, snowLine, W, seed) {
+  const n = vnoise(seed), dz = zFar - zNear;
+  const g = new THREE.PlaneGeometry(5200, Math.abs(dz), 220, 70).rotateX(-Math.PI / 2).translate(0, 0, (zNear + zFar) / 2);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  const rock = new THREE.Color('#6f6a66'), green = new THREE.Color(W.grass).multiplyScalar(.75), snow = new THREE.Color('#f4f7fa');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), t = clamp((z - zNear) / dz, 0, 1);
+    let hgt = 0, amp = 1, fq = 1 / 380;
+    for (let o = 0; o < 5; o++) { hgt += (1 - Math.abs(n(x * fq + o * 17, z * fq - o * 9) * 2 - 1)) * amp; amp *= .5; fq *= 2.1; }
+    hgt = Math.pow(hgt / 1.9, 2.2) * peak * smoothstep(0, .25, t) * (0.55 + 0.45 * Math.sin(x / 900 + seed));
+    p.setY(i, Y0 + hgt - 2);
+    c.copy(green).lerp(rock, smoothstep(peak * .12, peak * .35, hgt)).lerp(snow, smoothstep(snowLine, snowLine + peak * .1, hgt));
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  root.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })));
+}
 function buildLot() {
-  const tier = LOT.tier, f = state.frontage, key = tier + '|' + f;
+  const d = DREAM[state.dream], S = SETTINGS[d.setting], tier = LOT.tier;
+  const f = d.id === 'mansion' ? Math.round(Math.sqrt(state.acres * ACRE)) : state.frontage;
+  const key = [d.id, tier, f, state.peak].join('|');
   if (LOT.built === key) return;
   LOT.built = key;
-  if (LOT.root) { LOT.scene.remove(LOT.root); LOT.root.traverse(o => { if (o.isMesh || o.isPoints || o.isLine) { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(mm => { if (mm !== waterMat && mm !== skyMat) mm.dispose(); }); } }); }
-  const W = WX[tier], R = rng(1234 + tier * 77), root = new THREE.Group(); LOT.root = root; LOT.scene.add(root);
-  const C = h => new THREE.Color(h);
-  // sky, fog, lights
-  skyMat.uniforms.uTop.value.set(W.top); skyMat.uniforms.uHor.value.set(W.hor); skyMat.uniforms.uSunC.value.set(W.sun);
-  const sd = new THREE.Vector3(...W.sunPos).normalize(); skyMat.uniforms.uSunD.value.copy(sd);
-  LOT.scene.fog = new THREE.Fog(W.hor, W.fog[0], W.fog[1]);
-  lotHemi.color.set(W.top).lerp(C('#ffffff'), .55); lotHemi.groundColor.set(W.sand).multiplyScalar(.6); lotHemi.intensity = W.hemi;
-  lotSun.color.set(W.sun); lotSun.intensity = W.sunI;
-  lotSun.position.copy(sd).multiplyScalar(300).add(new THREE.Vector3(0, 0, -30)); lotSun.target.position.set(0, 0, -30);
-  const wu = waterMat.uniforms; wu.uShallow.value.set(W.shallow); wu.uDeep.value.set(W.deep); wu.uSky.value.set(W.top).lerp(C(W.hor), .45); wu.uSunC.value.set(W.sun).multiplyScalar(W.sunI / 3); wu.uSunD.value.copy(sd); wu.uFog.value.set(W.hor); wu.uFogN.value = W.fog[0]; wu.uFogF.value = W.fog[1];
-
-  const N = Math.min(61, Math.ceil(420 / f) | 1), half = (N - 1) / 2, span = N * f + 900;
-  // ground: beach + yard + street
-  {
+  if (LOT.root) { LOT.scene.remove(LOT.root); LOT.root.traverse(o => { if (o.isMesh || o.isPoints || o.isLine) { if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); [].concat(o.material).forEach(mm => { if (mm !== waterMat && mm !== skyMat) mm.dispose(); }); } }); }
+  const W = { ...WX[tier] }, R = rng(1234 + tier * 77 + d.id.length * 13), root = new THREE.Group(); LOT.root = root; LOT.scene.add(root);
+  const C = h => new THREE.Color(h), night = !!S.night, mans = !!S.mansion;
+  if (S.peaks || S.hills) W.fog = [W.fog[0] * 2.5, Math.max(W.fog[1] * 3, S.peaks === 'ahead' ? 9000 : 4200)];
+  skyMat.uniforms.uNight.value = night ? 1 : 0;
+  if (night) { skyMat.uniforms.uTop.value.set('#050a1c'); skyMat.uniforms.uHor.value.set('#16203a'); }
+  else { skyMat.uniforms.uTop.value.set(W.top); skyMat.uniforms.uHor.value.set(W.hor); }
+  skyMat.uniforms.uSunC.value.set(W.sun);
+  const sd = new THREE.Vector3(...(night ? [-60, 45, -80] : S.back ? [W.sunPos[0], W.sunPos[1], -W.sunPos[2]] : W.sunPos)).normalize(); skyMat.uniforms.uSunD.value.copy(sd);
+  const fogC = night ? '#0b1224' : W.hor;
+  LOT.scene.fog = new THREE.Fog(fogC, W.fog[0], W.fog[1]);
+  lotHemi.color.set(night ? '#5a6d9e' : W.top).lerp(C('#ffffff'), night ? .1 : .55); lotHemi.groundColor.set(night ? '#1a1a22' : W.sand).multiplyScalar(.6); lotHemi.intensity = night ? .7 : W.hemi;
+  lotSun.color.set(night ? '#9fb3ff' : W.sun); lotSun.intensity = night ? .8 : W.sunI;
+  lotSun.position.copy(sd).multiplyScalar(400).add(new THREE.Vector3(0, 0, -30)); lotSun.target.position.set(0, 0, -30);
+  renderer.toneMappingExposure = night ? 1.3 : 1.0;
+  const wu = waterMat.uniforms;
+  const hw = mans ? clamp(f * .42, 14, 30) : clamp(f - 3.2, 5.4, 12), stories = mans ? 2 : hw < 8.6 ? 2 : 1, hd = mans ? 17 : 12.5, hh = stories * (mans ? 3.4 : 3.05);
+  const front = mans ? -48 : -38, rh = clamp(hw * .3, 2.2, mans ? 5 : 3.4);
+  const N = Math.min(61, Math.ceil((mans ? 900 : 420) / f) | 1), half = (N - 1) / 2, span = Math.max(N * f + 900, 1600);
+  const grassC = night ? '#34352a' : (tier === 5 ? W.yard : W.grass);
+  // ground and water
+  if (S.water === 'ocean') {
     const g = new THREE.PlaneGeometry(span, 54, 240, 54).rotateX(-Math.PI / 2).translate(0, 0, -3);
     const p = g.attributes.position, col = new Float32Array(p.count * 3), sand = C(W.sand), wet = C(W.sand).multiplyScalar(.72), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i);
-      const dune = Math.sin(x * .21) * Math.sin(x * .053 + 1.3) * .22 * (1 - clamp((z + 30) / 10, 0, 1)) * (W.beach ? 1 : .5);
-      p.setY(i, sandY(z) + dune);
-      c.copy(sand).lerp(wet, clamp((z + 14) / 5, 0, 1)); c.offsetHSL(0, 0, (R() - .5) * .025);
-      col.set([c.r, c.g, c.b], i * 3);
+      p.setY(i, sandY(z) + Math.sin(x * .21) * Math.sin(x * .053 + 1.3) * .22 * (1 - clamp((z + 30) / 10, 0, 1)) * (W.beach ? 1 : .5));
+      c.copy(sand).lerp(wet, clamp((z + 14) / 5, 0, 1)); c.offsetHSL(0, 0, (R() - .5) * .025); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.receiveShadow = true; root.add(m);
-    const yard = new THREE.Mesh(new THREE.PlaneGeometry(span, 150).rotateX(-Math.PI / 2).translate(0, Y0, -105), new THREE.MeshStandardMaterial({ color: W.yard, roughness: 1 })); yard.receiveShadow = true; root.add(yard);
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(span, 9).rotateX(-Math.PI / 2).translate(0, Y0 + .03, -66), new THREE.MeshStandardMaterial({ color: tier === 5 ? '#c9d2d8' : '#3a3f45', roughness: .95 })); road.receiveShadow = true; root.add(road);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(span, 1000, 220, 160).rotateX(-Math.PI / 2).translate(0, 0, 486), waterMat); root.add(water);
-  }
-  // houses, rows 1 and 2
-  const hw = clamp(f - 3.2, 5.4, 12), stories = hw < 8.6 ? 2 : 1, hd = 12.5, hh = stories * 3.05, front = -38, rh = clamp(hw * .32, 2.2, 3.4);
-  const L = { body: [], roof: [], win: [], door: [], deck: [], fence: [], stake: [], chim: [], g2: [], g2r: [] };
-  const winC = C('#22384a'), doorC = C('#3d2b22');
-  for (let i = 0; i < N; i++) {
-    const x = (i - half) * f;
-    const bc = C(W.houses[Math.floor(R() * W.houses.length)]), rc = C(W.roof[Math.floor(R() * W.roof.length)]);
-    L.body.push({ m: M4(x, Y0, front - hd / 2, hw, hh, hd), c: bc });
-    L.roof.push({ m: M4(x, Y0 + hh, front - hd / 2, hw + .9, rh, hd + 1.3), c: rc });
-    if (R() > .45) L.chim.push({ m: M4(x + hw * .28, Y0 + hh + rh * .3, front - hd * .7, .8, rh * .9, .8), c: C('#8b8580') });
-    for (let s = 0; s < stories; s++) {
-      const wy = Y0 + s * 3.05 + 1.15;
-      const cols = s === 0 ? [-.3, .3] : [-.3, 0, .3];
-      for (const cx of cols) L.win.push({ m: M4(x + cx * hw, wy, front + .02, Math.min(1.7, hw * .2), 1.25, 1), c: winC });
+    wu.uAmp.value = 1; wu.uFlow.value = 0; wu.uShore.value = -10; wu.uDepthZ.value = 150;
+    wu.uShallow.value.set(W.shallow); wu.uDeep.value.set(W.deep);
+    root.add(new THREE.Mesh(new THREE.PlaneGeometry(span, 2200, 220, 160).rotateX(-Math.PI / 2).translate(0, 0, 1086), waterMat));
+  } else {
+    const gz = S.water ? [-30, -24] : [-30, 6000];
+    const g = new THREE.PlaneGeometry(span * 2.4, gz[1] - gz[0], 120, S.water ? 6 : 160).rotateX(-Math.PI / 2).translate(0, 0, (gz[0] + gz[1]) / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setY(i, S.water ? Y0 - smoothstep(-30, -24, z) * 1.6 : Y0 + Math.sin(p.getX(i) * .02) * Math.sin(z * .015) * .8 * smoothstep(-10, 60, z)); }
+    g.computeVertexNormals();
+    const gm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: grassC, roughness: 1 })); gm.receiveShadow = true; root.add(gm);
+    if (S.water === 'lake') {
+      wu.uAmp.value = .12; wu.uFlow.value = 0; wu.uShore.value = -24; wu.uDepthZ.value = 60;
+      wu.uShallow.value.set(W.shallow).lerp(C('#2f6a5a'), .55); wu.uDeep.value.set(W.deep).lerp(C('#0d2a2e'), .5);
+      root.add(new THREE.Mesh(new THREE.PlaneGeometry(span, 900, 160, 60).rotateX(-Math.PI / 2).translate(0, Y0 - 1.05, 426), waterMat));
+      root.add(new THREE.Mesh(new THREE.PlaneGeometry(span, 800).rotateX(-Math.PI / 2).translate(0, Y0 + 1, 1270), new THREE.MeshStandardMaterial({ color: grassC, roughness: 1 })));
+    } else if (S.water === 'river') {
+      wu.uAmp.value = .25; wu.uFlow.value = 1; wu.uShore.value = -9; wu.uDepthZ.value = 15;
+      wu.uShallow.value.set(W.shallow).lerp(C('#4a6f52'), .6); wu.uDeep.value.set(W.deep).lerp(C('#1d3b34'), .5);
+      root.add(new THREE.Mesh(new THREE.PlaneGeometry(span, 34, 220, 12).rotateX(-Math.PI / 2).translate(0, Y0 - 1.15, -9), waterMat));
+      const g2 = new THREE.PlaneGeometry(span, 520, 120, 10).rotateX(-Math.PI / 2).translate(0, 0, 266);
+      const p2 = g2.attributes.position; for (let i = 0; i < p2.count; i++) { const z = p2.getZ(i); p2.setY(i, Y0 - (1 - smoothstep(6, 12, z)) * 1.6); }
+      g2.computeVertexNormals();
+      const m2 = new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ color: grassC, roughness: 1 })); m2.receiveShadow = true; root.add(m2);
     }
-    L.door.push({ m: M4(x, Y0 + 1.05, front + .03, 1.05, 2.1, 1), c: doorC });
-    L.deck.push({ m: M4(x, Y0, front + 1.6, hw * .82, .28, 3.2), c: C(tier === 5 ? '#d6dde2' : '#a77c55') });
-    // second row: same houses, across the street, not beachfront
-    L.g2.push({ m: M4(x, Y0, -78 - hd / 2, hw, hh, hd), c: C('#8f9aa3') });
-    L.g2r.push({ m: M4(x, Y0 + hh, -78 - hd / 2, hw + .9, rh, hd + 1.3), c: C('#6e767d') });
-    // lot lines + survey stakes
-    const bx = x - f / 2;
-    L.fence.push({ m: M4(bx, Y0, -45.5, .1, .9, 27) });
-    L.stake.push({ m: M4(bx, Y0, -31.2, .14, 1.1, .14) });
   }
-  L.fence.push({ m: M4((N - half) * f - f / 2, Y0, -45.5, .1, .9, 27) });
-  L.stake.push({ m: M4((N - half) * f - f / 2, Y0, -31.2, .14, 1.1, .14) });
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(span, 2400).rotateX(-Math.PI / 2).translate(0, Y0, -1230), new THREE.MeshStandardMaterial({ color: night ? '#2e2f26' : (S.water === 'ocean' ? W.yard : grassC), roughness: 1 }));
+  yard.receiveShadow = true; root.add(yard);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(span, 9).rotateX(-Math.PI / 2).translate(0, Y0 + .03, mans ? -84 : -66), new THREE.MeshStandardMaterial({ color: tier === 5 ? '#c9d2d8' : '#3a3f45', roughness: .95 }));
+  road.receiveShadow = true; root.add(road);
+  if (S.peaks === 'behind') mountains(root, -420, -2600, 880, 640, W, 7);
+  if (S.peaks === 'ahead') mountains(root, 1400, 5200, state.peak >= 2000 ? 2300 : state.peak >= 1000 ? 1500 : 700, state.peak >= 2000 ? 1250 : state.peak >= 1000 ? 900 : 99999, W, 3);
+  if (S.hills) mountains(root, -420, -2200, 240, 99999, W, 11);
+  // houses
+  const L = { body: [], roof: [], win: [], door: [], deck: [], fence: [], stake: [], chim: [], g2: [], g2r: [], pool: [], hedge: [], dock: [], boat: [], scope: [] };
+  const winC = C('#22384a'), doorC = C('#3d2b22');
+  const row = (zFront, dir, ghost) => {
+    for (let i = 0; i < N; i++) {
+      const x = (i - half) * f, ry = dir > 0 ? 0 : Math.PI, zc = zFront - dir * hd / 2;
+      if (ghost) {
+        L.g2.push({ m: M4(x, Y0, zc, hw, hh, hd, ry), c: C(night ? '#3c434c' : '#8f9aa3') });
+        L.g2r.push({ m: M4(x, Y0 + hh, zc, hw + .9, rh, hd + 1.3, ry), c: C(night ? '#2a3036' : '#6e767d') });
+        continue;
+      }
+      const bc = C(mans ? ['#f4efe6', '#e9e2d4', '#fbf8f2', '#e5dccb', '#dfe6ea'][Math.floor(R() * 5)] : W.houses[Math.floor(R() * W.houses.length)]);
+      const rc = C(mans ? ['#3d3f44', '#5b4d44', '#2f3a48'][Math.floor(R() * 3)] : W.roof[Math.floor(R() * W.roof.length)]);
+      L.body.push({ m: M4(x, Y0, zc, hw, hh, hd, ry), c: bc });
+      L.roof.push({ m: M4(x, Y0 + hh, zc, hw + .9, rh, hd + 1.3, ry), c: rc });
+      if (R() > .45) L.chim.push({ m: M4(x + hw * .28, Y0 + hh + rh * .3, zFront - dir * hd * .7, .8, rh * .9, .8), c: C('#8b8580') });
+      for (let s = 0; s < stories; s++) {
+        const wy = Y0 + s * (hh / stories) + 1.15;
+        const cols = mans ? [-.38, -.24, -.1, .1, .24, .38] : s === 0 ? [-.3, .3] : [-.3, 0, .3];
+        for (const cx of cols) L.win.push({ m: M4(x + cx * hw, wy, zFront + dir * .02, Math.min(mans ? 1.8 : 1.7, hw * .2), mans ? 1.9 : 1.25, 1, ry), c: winC });
+      }
+      L.door.push({ m: M4(x, Y0 + (mans ? 1.4 : 1.05), zFront + dir * .03, mans ? 2.2 : 1.05, mans ? 2.8 : 2.1, 1, ry), c: doorC });
+      L.deck.push({ m: M4(x, Y0, zFront + dir * 1.6, hw * .82, .28, 3.2), c: C(tier === 5 ? '#d6dde2' : '#a77c55') });
+      if (mans) {
+        L.pool.push({ m: M4(x + (R() - .5) * f * .3, Y0 - .02, zFront + dir * 13, Math.min(14, hw * .6), .12, 6) });
+        L.hedge.push({ m: M4(x - f / 2, Y0, zFront + dir * 4, 1.2, 1.6, 36), c: C('#3f6b3a') });
+      }
+      if (S.water === 'lake' && dir > 0) {
+        L.dock.push({ m: M4(x + f * .25, Y0 - .55, -24, 1.8, .22, 14), c: C('#8a6a4a') });
+        if (R() > .4) L.boat.push({ m: M4(x + f * .25 + 1.6, Y0 - .95, -15 + R() * 4, .8, .5, 4.2, R() * .3), c: C(['#d04a3a', '#f2c14e', '#2f7f9a', '#f4f1ea'][Math.floor(R() * 4)]) });
+      }
+      if (night && R() > .45) L.scope.push({ m: M4(x + f * .22, Y0 + .28, zFront + dir * 2.4, .22, 1.7, .22, 0, -.6) });
+      const bx = x - f / 2;
+      L.fence.push({ m: M4(bx, Y0, zFront + dir * 7.5 - dir * 13.5, .1, .9, 27) });
+      L.stake.push({ m: M4(bx, Y0, zFront + dir * 6.8, .14, 1.1, .14) });
+    }
+  };
+  row(front, 1, false);
+  if (S.water === 'river') row(20, -1, false);
+  else if (!S.back) row(mans ? -98 : -78, 1, true);
   const std = (o = {}) => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .85, ...o });
-  const lit = W.lights;
+  const lit = night ? 1.2 : W.lights;
   [
     batch(GEO.box, std({ roughness: .9 }), L.body, true, true),
     batch(GEO.prism, std({ roughness: .75, flatShading: true }), L.roof, true, true),
     batch(GEO.box, std(), L.chim, true),
-    batch(GEO.plane, std({ roughness: .25, metalness: .2, emissive: '#ffbf6b', emissiveIntensity: lit * 1.4 }), L.win, false),
-    batch(GEO.plane, std({ roughness: .6 }), L.door, false),
+    batch(GEO.plane, std({ roughness: .25, metalness: .2, emissive: '#ffbf6b', emissiveIntensity: lit * 1.4, side: THREE.DoubleSide }), L.win, false),
+    batch(GEO.plane, std({ roughness: .6, side: THREE.DoubleSide }), L.door, false),
     batch(GEO.box, std({ roughness: .9 }), L.deck, true, true),
     batch(GEO.box, std({ color: tier === 5 ? '#6b3a2e' : '#f4f1ea' }), L.fence, true),
     batch(GEO.box, std({ color: '#ff6a2b', emissive: '#ff6a2b', emissiveIntensity: .25 }), L.stake, true),
     batch(GEO.box, std({ roughness: 1, transparent: true, opacity: .75 }), L.g2, true, true),
     batch(GEO.prism, std({ roughness: 1, flatShading: true, transparent: true, opacity: .75 }), L.g2r, true),
+    batch(GEO.box, std({ color: '#3fc4d8', emissive: '#1a8fa6', emissiveIntensity: night ? 1.1 : .25, roughness: .1, metalness: .1 }), L.pool, false),
+    batch(GEO.box, std({ roughness: 1 }), L.hedge, true, true),
+    batch(GEO.box, std({ roughness: .9 }), L.dock, true, true),
+    batch(GEO.box, std({ roughness: .6 }), L.boat, true),
+    batch(GEO.box, std({ color: '#d9dde2', metalness: .4, roughness: .4 }), L.scope, true),
   ].forEach(m => m && root.add(m));
-  if (tier === 5) { // snow on the roofs and the deck rail
-    root.add(batch(GEO.prism, std({ color: '#f7fafc', roughness: .95, flatShading: true }), L.roof.map(r => ({ m: r.m.clone().multiply(new THREE.Matrix4().makeScale(1.02, 1.06, 1.02)) })), true));
-  }
+  if (tier === 5) root.add(batch(GEO.prism, std({ color: '#f7fafc', roughness: .95, flatShading: true }), L.roof.map(r => ({ m: r.m.clone().multiply(new THREE.Matrix4().makeScale(1.02, 1.06, 1.02)) })), true));
   // vegetation
-  const V = { trunk: [], frond: [], cone: [], ptrunk: [], ball: [], shrub: [], canopy: [], pole: [], lounger: [], floe: [] };
+  const V = { trunk: [], frond: [], cone: [], ptrunk: [], ball: [], shrub: [], canopy: [], pole: [], lounger: [], floe: [], bloom: [] };
   const palm = (x, z, h) => {
-    const ry = R() * Math.PI * 2, y = sandY(Math.max(z, -30)) + (z < -30 ? Y0 - sandY(-30) : 0);
+    const ry = R() * Math.PI * 2, y = S.water === 'ocean' && z > -30 ? sandY(z) : Y0;
     V.trunk.push({ m: M4(x, y, z, 1, h, 1, ry), c: C('#8a6a4a') });
     const tx = x + Math.cos(ry) * 1.4, tz = z - Math.sin(ry) * 1.4;
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + R() * .4; V.frond.push({ m: M4(tx, y + h, tz, 3.6 + R() * .8, 3.2, 1.3, a, 0, .25 + R() * .2), c: C(R() > .5 ? '#3f8a3a' : '#2f7434') }); }
+    for (let k = 0; k < 8; k++) V.frond.push({ m: M4(tx, y + h, tz, 3.6 + R() * .8, 3.2, 1.3, k / 8 * Math.PI * 2 + R() * .4, 0, .25 + R() * .2), c: C(R() > .5 ? '#3f8a3a' : '#2f7434') });
   };
   const pine = (x, z, h, snow) => {
     V.ptrunk.push({ m: M4(x, Y0, z, .35, h * .3, .35), c: C('#5a4030') });
     for (let k = 0; k < 3; k++) { const r = (1 - k * .26) * h * .24; V.cone.push({ m: M4(x, Y0 + h * (.18 + k * .22), z, r, h * .42, r, R() * 3), c: C(snow && k === 2 ? '#e9f0f2' : (snow ? '#2f4a3d' : '#2c4f35')) }); }
   };
-  const broad = (x, z, h) => { V.ptrunk.push({ m: M4(x, Y0, z, .3, h * .55, .3), c: C('#5f4635') }); V.ball.push({ m: M4(x, Y0 + h * .7, z, h * .3, h * .26, h * .3, R() * 3), c: C(R() > .5 ? '#4e7a3f' : '#5d8a47') }); };
+  const broad = (x, z, h, bloom) => {
+    V.ptrunk.push({ m: M4(x, Y0, z, .3, h * .55, .3), c: C('#5f4635') });
+    V.ball.push({ m: M4(x, Y0 + h * .7, z, h * .3, h * .26, h * .3, R() * 3), c: C(bloom ? ['#f6b8cf', '#fbe3ec', '#e98fb0', '#c9e39b'][Math.floor(R() * 4)] : (R() > .5 ? '#4e7a3f' : '#5d8a47')) });
+  };
+  const vegType = (S.water === 'lake' || S.water === 'river' || S.peaks === 'ahead') ? (tier <= 1 ? 'broad' : tier <= 3 ? 'mixedpine' : W.veg) : S.blossom ? 'bloom' : night ? 'sparse' : (mans && tier <= 2) ? 'broad' : W.veg;
   for (let i = 0; i < N; i++) {
     const x = (i - half) * f;
-    if (W.veg === 'palm' || W.veg === 'palm2' || W.veg === 'mixed') {
-      palm(x - f * .38 + R() * 1.2, -33 + R() * 2, 6.5 + R() * 3);
-      if (R() > (W.veg === 'palm' ? .2 : .5)) palm(x + f * .36, -55 - R() * 3, 6 + R() * 3);
-      if (W.veg !== 'palm') V.shrub.push({ m: M4(x + f * .3, Y0 + .4, front + 4.5, 1.1, .8, 1.1, R() * 3), c: C('#527d3f') });
-    } else if (W.veg === 'broad') {
-      broad(x + f * .36, -56 - R() * 3, 7 + R() * 3); V.shrub.push({ m: M4(x - f * .32, Y0 + .4, front + 4.2, 1, .8, 1, R() * 3), c: C('#4f7a3e') });
-    } else if (W.veg === 'pine' || W.veg === 'snowpine') {
-      pine(x + f * .37, -55 - R() * 4, 9 + R() * 5, W.veg === 'snowpine');
-      if (R() > .5) pine(x - f * .4, -33.5, 5 + R() * 3, W.veg === 'snowpine');
+    if (vegType === 'palm' || vegType === 'palm2' || vegType === 'mixed') {
+      palm(x - f * .38 + R() * 1.2, front + 5 + R() * 2, 6.5 + R() * 3);
+      if (R() > (vegType === 'palm' ? .2 : .5)) palm(x + f * .36, front - hd - 4 - R() * 3, 6 + R() * 3);
+      if (vegType !== 'palm') V.shrub.push({ m: M4(x + f * .3, Y0 + .4, front + 4.5, 1.1, .8, 1.1, R() * 3), c: C('#527d3f') });
+    } else if (vegType === 'broad' || vegType === 'bloom') {
+      broad(x + f * .36, front - hd - 5 - R() * 3, 7 + R() * 3, vegType === 'bloom');
+      if (vegType === 'bloom' || R() > .5) broad(x - f * .3, front + 6 + R() * 2, 5 + R() * 2, vegType === 'bloom');
+      V.shrub.push({ m: M4(x - f * .32, Y0 + .4, front + 4.2, 1, .8, 1, R() * 3), c: C('#4f7a3e') });
+    } else if (vegType === 'mixedpine') {
+      pine(x + f * .37, front - hd - 5 - R() * 4, 9 + R() * 5, false); broad(x - f * .35, front + 6, 6 + R() * 2, false);
+    } else if (vegType === 'pine' || vegType === 'snowpine') {
+      pine(x + f * .37, front - hd - 5 - R() * 4, 9 + R() * 5, vegType === 'snowpine');
+      if (R() > .5) pine(x - f * .4, front + 4.5, 5 + R() * 3, vegType === 'snowpine');
+    } else if (vegType === 'sparse' && R() > .6) {
+      V.shrub.push({ m: M4(x - f * .3, Y0 + .3, front + 5, 1.3, .7, 1.3, R() * 3), c: C('#4a4a36') });
     }
-    if (W.beach && R() > .15) {
+    if (S.water === 'ocean' && W.beach && R() > .15) {
       const ux = x + (R() - .5) * f * .5, uz = -20 + R() * 5, uy = sandY(uz);
       V.pole.push({ m: M4(ux, uy, uz, 1, 2.3, 1), c: C('#e8e2d6') });
       V.canopy.push({ m: M4(ux, uy + 2.05, uz, 1, 1, 1, R() * 3), c: C(['#ff6b5e', '#ffd45e', '#3fb3c6', '#ffffff', '#ff8fb1'][Math.floor(R() * 5)]) });
       V.lounger.push({ m: M4(ux + 1.4, uy, uz + .6, .7, .28, 1.9, .3), c: C('#f4efe4') });
     }
+    if (S.blossom && R() > .3) for (let k = 0; k < 6; k++) V.bloom.push({ m: M4(x + (R() - .5) * f * .8, Y0 + .25, front + 3 + R() * 9, .35, .35, .35), c: C(['#ffd45e', '#ff8fb1', '#ffffff', '#c58cf0'][Math.floor(R() * 4)]) });
   }
-  if (W.ice) for (let k = 0; k < 70; k++) { const s = 2 + R() * 9; V.floe.push({ m: M4((R() - .5) * 420, -.15, 4 + R() * 220, s, .45, s * (.5 + R() * .7), R() * 6), c: C('#f2f7fa') }); }
+  if (S.peaks === 'ahead') for (let k = 0; k < 140; k++) { const x = (R() - .5) * 1600, z = 40 + R() * 1100; if (tier >= 3) pine(x, z, 9 + R() * 8, tier === 5); else broad(x, z, 7 + R() * 6, false); }
+  if (S.water === 'lake') for (let k = 0; k < 220; k++) { const x = (R() - .5) * span * .8, h = 12 + R() * 14; if (tier >= 3) pine(x, 900 + R() * 80, h * 1.4, tier === 5); else broad(x, 900 + R() * 80, h, false); }
+  if (W.ice && S.water === 'ocean') for (let k = 0; k < 70; k++) { const s = 2 + R() * 9; V.floe.push({ m: M4((R() - .5) * 420, -.15, 4 + R() * 220, s, .45, s * (.5 + R() * .7), R() * 6), c: C('#f2f7fa') }); }
   [
     batch(GEO.trunk, std({ roughness: 1 }), V.trunk, true),
     batch(GEO.frond, std({ side: THREE.DoubleSide, roughness: .8 }), V.frond, true),
@@ -1049,17 +1337,17 @@ function buildLot() {
     batch(GEO.pole, std(), V.pole, true),
     batch(GEO.box, std(), V.lounger, true),
     batch(GEO.floe, std({ roughness: .6, flatShading: true }), V.floe, false, true),
+    batch(GEO.ball, std({ roughness: .8 }), V.bloom, false),
   ].forEach(m => m && root.add(m));
-  // the dimension line across lot No. 1
-  {
-    const y = Y0 + .2, z = -30.2, a = -f / 2, b = f / 2;
-    const pts = [a, y, z, b, y, z, a, y - .5, z, a, y + .5, z, b, y - .5, z, b, y + .5, z];
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  { // the dimension line across lot No. 1
+    const y = Y0 + .2, z = front + 8.8, a = -f / 2, b = f / 2;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([a, y, z, b, y, z, a, y - .5, z, a, y + .5, z, b, y - .5, z, b, y + .5, z], 3));
     root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#ffd45e', fog: false })));
+    LOT.dimPoint = new THREE.Vector3(0, Y0 + .9, z);
   }
   if (W.snow) {
     const n = 5000, pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) pos.set([(R() - .5) * 320, R() * 70, -130 + R() * 230], i * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (R() - .5) * 320; pos[i * 3 + 1] = R() * 70; pos[i * 3 + 2] = -130 + R() * 230; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       uniforms: { uTime: lotU.uTime, uDpr: { value: DPR } }, transparent: true, depthWrite: false,
@@ -1068,8 +1356,16 @@ function buildLot() {
     }));
     pts.frustumCulled = false; root.add(pts);
   }
-  LOT.dimPoint = new THREE.Vector3(0, Y0 + .9, -30.2);
-  LOT.row2Point = new THREE.Vector3((Math.min(2, half)) * f, Y0 + hh + rh + 2.5, -84);
+  wu.uSky.value.set(night ? '#1a2440' : W.top).lerp(C(night ? '#0b1224' : W.hor), .45);
+  wu.uSunC.value.set(night ? '#8fa6ff' : W.sun).multiplyScalar(night ? .25 : W.sunI / 3); wu.uSunD.value.copy(sd); wu.uFog.value.set(fogC); wu.uFogN.value = W.fog[0]; wu.uFogF.value = W.fog[1];
+  LOT.row2Point = S.water === 'river' ? new THREE.Vector3(Math.min(2, half) * f, Y0 + hh + rh + 2.5, 26) : S.back ? null : new THREE.Vector3(Math.min(2, half) * f, Y0 + hh + rh + 2.5, (mans ? -98 : -78) - hd / 2);
+  LOT.cam0 = S.back ? { az: Math.PI + .95, el: .07, dist: 84, t: [0, 15, -10] }
+    : night ? { az: -1.0, el: -.03, dist: 60, t: [0, 16, -30] }
+    : mans ? { az: -.95, el: .16, dist: 120, t: [0, 8, -48] }
+    : S.peaks === 'behind' ? { az: -.62, el: .05, dist: 82, t: [0, 18, -30] }
+    : S.water === 'river' ? { az: -1.25, el: .14, dist: 66, t: [0, 6, -10] }
+    : { az: -1.05, el: .1, dist: 58, t: [0, 7.5, -27] };
+  LOT.target.set(...LOT.cam0.t);
 }
 function updateLotCam(dt) {
   LOT.idle += dt;
@@ -1077,146 +1373,241 @@ function updateLotCam(dt) {
   const k = 1 - Math.pow(0.002, dt);
   LOT.az = lerp(LOT.az, LOT.tAz, k); LOT.el = lerp(LOT.el, LOT.tEl, k); LOT.dist = lerp(LOT.dist, LOT.tDist, k);
   const t = LOT.target, c = LOT.cam;
-  c.position.set(t.x + LOT.dist * Math.sin(LOT.az) * Math.cos(LOT.el), Math.max(t.y + LOT.dist * Math.sin(LOT.el), 1.5), t.z + LOT.dist * Math.cos(LOT.az) * Math.cos(LOT.el));
-  c.lookAt(t);
-  sky.position.copy(c.position);
+  c.position.set(t.x + LOT.dist * Math.sin(LOT.az) * Math.cos(LOT.el), Math.max(t.y + LOT.dist * Math.sin(LOT.el), 1.8), t.z + LOT.dist * Math.cos(LOT.az) * Math.cos(LOT.el));
+  c.lookAt(t); sky.position.copy(c.position);
   const place = (el, p) => {
-    const v = p.clone().project(c);
-    const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+    if (!p) { el.hidden = true; return; }
+    const v = p.clone().project(c), vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     el.hidden = !vis; if (!vis) return;
     el.style.left = ((v.x + 1) / 2 * stage.clientWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * stage.clientHeight - 6) + 'px';
   };
   if (LOT.dimPoint) { place($('#dimLabel'), LOT.dimPoint); place($('#row2Label'), LOT.row2Point); }
 }
+function frameLot(fromFar) {
+  const c = LOT.cam0;
+  LOT.tAz = c.az; LOT.tEl = c.el; LOT.tDist = c.dist; LOT.idle = 0;
+  if (fromFar) { LOT.az = c.az + .3; LOT.el = c.el + .14; LOT.dist = c.dist * 1.8; }
+}
 
-/* ------------------------------------------------------------------ UI: panel */
-const tierBox = $('#tiers');
+/* ------------------------------------------------------------------ UI */
+const menu = $('#menu'), tierBox = $('#tiers'), seg = $('#unitSeg'), board = $('#board');
+DREAMS.forEach(d => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'dream'; b.dataset.id = d.id;
+  b.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${ICON[d.id]}</svg><span class="nm">${d.name}</span><span class="vd">—</span>`;
+  b.addEventListener('click', () => selectDream(d.id));
+  menu.appendChild(b);
+  const li = document.createElement('li'); li.dataset.id = d.id; li.tabIndex = 0;
+  li.innerHTML = `<span class="nm">${d.name}</span><span class="track"><i></i><span class="one"></span></span><span class="pc">—</span>`;
+  li.addEventListener('click', () => selectDream(d.id));
+  li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDream(d.id); } });
+  board.appendChild(li);
+});
 TIERS.forEach((T, i) => {
   const row = document.createElement('div');
-  row.className = 'tier'; row.style.setProperty('--c', T.color); row.dataset.i = i;
-  row.innerHTML = `<button class="t-check" type="button" aria-pressed="${!!state.on[i]}" aria-label="Count ${T.name} coast">${T.k}</button>
-    <div class="t-main"><div class="t-name"><strong>${T.name}</strong><span>${T.range}</span></div><p class="t-blurb">${T.blurb}</p><p class="t-eg">${T.eg}</p></div>
-    <div class="t-num"><span class="tk">—</span><small>of shore</small><span class="th">—</span><small>lots</small><span class="odd">—</span></div>`;
-  row.querySelector('.t-check').addEventListener('click', e => { e.stopPropagation(); state.on[i] = state.on[i] ? 0 : 1; update(); });
+  row.className = 'tier'; row.style.setProperty('--c', T.color);
+  row.innerHTML = `<button class="t-check" type="button" aria-label="Count ${T.name}">${T.k}</button>
+    <div class="t-main"><div class="t-name"><strong>${T.name}</strong><span>${T.range}</span></div><p class="t-blurb"></p><p class="t-eg"></p></div>
+    <div class="t-num"><span class="tk">—</span><small class="tku">of shore</small><span class="th">—</span><small class="thu">lots</small><span class="odd">—</span></div>`;
+  row.querySelector('.t-check').addEventListener('click', e => { e.stopPropagation(); const on = state.on[state.dream]; on[i] = on[i] ? 0 : 1; update(); });
   row.addEventListener('click', () => {
     state.focus = state.focus === i ? -1 : i;
-    if (state.focus >= 0) { const [la, lo, d] = T.fly; if (mode === 'globe') flyTo(la, lo, d); if (mode === 'lot') { LOT.tier = i; buildLot(); updateLotUI(); } }
+    if (mode === 'lot' && state.focus >= 0) { LOT.tier = i; buildLot(); updateLotUI(); }
     update();
   });
   tierBox.appendChild(row);
 });
-$('#legend').innerHTML = TIERS.map(T => `<span>${T.name}<i style="background:${T.color};color:${T.color}"></i></span>`).join('');
-const seg = $('#unitSeg');
 for (const [k, U] of Object.entries(UNITS)) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', k === state.unit);
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k;
   b.innerHTML = `${U.label}<small>${U.sub}</small>`;
   b.addEventListener('click', () => { state.unit = k; update(); });
   seg.appendChild(b);
 }
-const frontEl = $('#frontage'), rulerEl = $('#ruler');
-const setP = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+const frontEl = $('#frontage');
+const setP = el => el && el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
 frontEl.addEventListener('input', () => { state.frontage = +frontEl.value; update(); if (mode === 'lot') scheduleLot(); });
-rulerEl.addEventListener('input', () => { state.eps = pToEps(+rulerEl.value); update(); });
-$('#sandy').addEventListener('change', e => { state.sandy = e.target.checked; update(); });
+let lotTimer = 0; const scheduleLot = () => { clearTimeout(lotTimer); lotTimer = setTimeout(() => { buildLot(); updateLotUI(); }, 140); };
 const PRESETS = [
   { name: 'World atlas', km: 356000, src: 'CIA World Factbook' },
   { name: 'Survey maps', eps: EREF, src: 'WRI, 1:250,000' },
   { name: 'OpenStreetMap', km: 1963000, src: 'Imagico, 2014' },
   { name: 'Lot by lot', eps: 0.015, src: 'extrapolated to 15 m' },
 ];
-PRESETS.forEach(p => { p.eps = p.eps ?? epsForTotal(p.km); });
-$('#ticks').innerHTML = PRESETS.map(p => `<i style="left:calc(${epsToP(p.eps) / 10}% - .5px)"></i>`).join('');
-const presetBox = $('#presets');
-PRESETS.forEach(p => {
-  const b = document.createElement('button'); b.type = 'button'; b.title = p.src;
-  b.textContent = `${p.name} · ${compact(totalKm(p.eps))} km`;
-  b.addEventListener('click', () => { state.eps = p.eps; rulerEl.value = epsToP(p.eps); update(); });
-  p.btn = b; presetBox.appendChild(b);
-});
-let lotTimer = 0; const scheduleLot = () => { clearTimeout(lotTimer); lotTimer = setTimeout(() => { buildLot(); updateLotUI(); }, 120); };
-
-function nearestPopCountry(n) {
-  let best = null, bd = Infinity;
-  for (const c of countries) { if (c.pop26 < 1e5) continue; const d = Math.abs(Math.log(c.pop26 / n)); if (d < bd) { bd = d; best = c; } }
-  return best;
+PRESETS.forEach(p => { p.eps = p.eps ?? epsForTotal(p.km); p.total = coastTotal(p.eps); });
+const acresToP = a => 1000 * Math.log(a / 0.25) / Math.log(40 / 0.25);
+const pToAcres = p => { const a = 0.25 * Math.pow(40 / 0.25, p / 1000); return a < 2 ? Math.round(a * 20) / 20 : a < 10 ? Math.round(a * 4) / 4 : Math.round(a); };
+function renderFine() {
+  const d = DREAM[state.dream], box = $('#fine');
+  const sw = (id, label, note, checked) => `<label class="switch" for="${id}"><span><span class="lbl">${label}</span><span class="note">${note}</span></span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}></label>`;
+  let h = '';
+  if (d.kind === 'coast') {
+    h = `<div class="ctl"><div class="ctl-head"><label for="ruler">Measuring stick</label><output id="rulerOut" for="ruler"></output></div>
+      <input type="range" id="ruler" min="0" max="1000" step="1" value="${epsToP(state.eps)}">
+      <div class="ticks">${PRESETS.map(p => `<i style="left:calc(${epsToP(p.eps) / 10}% - .5px)"></i>`).join('')}</div>
+      <div class="presets" id="presets">${PRESETS.map((p, i) => `<button type="button" data-i="${i}" title="${p.src}">${p.name} · ${compact(p.total)} km</button>`).join('')}</div>
+      <p class="note">The coastline paradox: the finer you measure, the longer a coast gets. Even measured lot by lot, there is nowhere near enough.</p></div>
+      ${sw('sunset', 'Facing the sunset', 'Only shores that look west over the sea, from southwest to northwest.', state.sunset)}
+      ${sw('sandy', 'Sandy beaches only', 'Drops cliffs, mangroves and mudflats. About 31% of ice-free shore is sand or gravel.', state.sandy)}`;
+  } else if (d.id === 'lake') {
+    h = sw('lakeBig', 'Big lakes only', 'Lakes of 10 km² or more: 16,700 of them instead of 1.4 million.', state.lakeBig);
+  } else if (d.id === 'river') {
+    h = sw('creeks', 'Count creeks and streams', 'Every channel in HydroRIVERS, down to a 10 km² catchment: 35.8 M km of channel instead of 2.8 M km.', state.creeks);
+  } else if (d.id === 'mountain') {
+    h = `<div class="ctl"><div class="ctl-head"><span class="lbl" id="peakLbl">How big a mountain</span></div><div class="seg three" role="group" aria-labelledby="peakLbl">
+      ${[[500, 'Hills', '500 m above'], [1000, 'Mountains', '1,000 m above'], [2000, 'Big peaks', '2,000 m above']].map(([v, a, b]) => `<button type="button" data-peak="${v}" aria-pressed="${state.peak === v}">${a}<small>${b}</small></button>`).join('')}
+      </div><p class="note">Ground that much higher than your house, within about 25 km.</p></div>`;
+  } else if (d.id === 'dark') {
+    h = `<div class="ctl"><div class="ctl-head"><span class="lbl" id="darkLbl">How dark</span></div><div class="seg" role="group" aria-labelledby="darkLbl">
+      ${[[1, 'Milky Way overhead', 'no city glow nearby'], [2, 'Pristine', 'no light for 100+ km']].map(([v, a, b]) => `<button type="button" data-dark="${v}" aria-pressed="${state.darkness === v}">${a}<small>${b}</small></button>`).join('')}
+      </div></div>`;
+  } else if (d.id === 'mansion') {
+    h = `<div class="ctl"><div class="ctl-head"><label for="acres">Estate size</label><output id="acresOut" for="acres"></output></div>
+      <input type="range" id="acres" min="0" max="1000" step="1" value="${acresToP(state.acres)}">
+      <p class="note" id="acresNote"></p></div>`;
+  } else if (d.id === 'weather') {
+    h = `<p class="note" style="font-size:13px!important">Perfect weather counts only the grades switched on below. Paradise alone is the strict version; add Excellent for "great".</p>`;
+  }
+  box.innerHTML = h;
+  const bind = (id, k) => { const el = $('#' + id); if (el) el.addEventListener('change', () => { state[k] = el.checked; update(); }); };
+  bind('sunset', 'sunset'); bind('sandy', 'sandy'); bind('lakeBig', 'lakeBig'); bind('creeks', 'creeks');
+  const ruler = $('#ruler'); if (ruler) ruler.addEventListener('input', () => { state.eps = pToEps(+ruler.value); update(); });
+  box.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => { state.eps = PRESETS[+b.dataset.i].eps; ruler.value = epsToP(state.eps); update(); }));
+  box.querySelectorAll('[data-peak]').forEach(b => b.addEventListener('click', () => { state.peak = +b.dataset.peak; box.querySelectorAll('[data-peak]').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); if (mode === 'lot') scheduleLot(); }));
+  box.querySelectorAll('[data-dark]').forEach(b => b.addEventListener('click', () => { state.darkness = +b.dataset.dark; box.querySelectorAll('[data-dark]').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); }));
+  const ac = $('#acres'); if (ac) ac.addEventListener('input', () => { state.acres = pToAcres(+ac.value); update(); if (mode === 'lot') scheduleLot(); });
+  $('#frontCtl').hidden = d.id === 'mansion';
 }
+function nearestPopCountry(n) { let best = null, bd = Infinity; for (const c of countries) { if (c.pop26 < 1e5) continue; const d = Math.abs(Math.log(c.pop26 / n)); if (d < bd) { bd = d; best = c; } } return best; }
+function nearestAreaCountry(a) { let best = null, bd = Infinity; for (const c of countries) { if (c.area < 1e3) continue; const d = Math.abs(Math.log(c.area / a)); if (d < bd) { bd = d; best = c; } } return best; }
+
 let R0 = null;
+const ALL = {};
+const visTarget = [1, 1, 1, 1, 1, .14];
+const layerTarget = { coast: 1, river: 0, lake: 0, area: 0 };
+const layerK = { coast: 0, river: 0, lake: 0, area: 0 };
 function update() {
-  const r = compute(); R0 = r;
-  const U = UNITS[state.unit];
-  // verdict
-  const yes = r.coverage >= 1;
-  $('#verdictNo').innerHTML = yes ? 'Yes<em>for now</em>' : `No<em>${r.coverage > .2 ? 'not quite' : 'not even close'}</em>`;
-  $('#odds').textContent = oneIn(r.coverage);
-  $('#oddsText').textContent = yes ? `${U.plural} could each have a lot, with room to spare.` :
-    `${U.plural} would get a beachfront home. The other ${compact(r.shortHomes)} wait in line.`;
+  for (const d of DREAMS) ALL[d.id] = compute(d);
+  const r = ALL[state.dream], d = r.d, U = UNITS[state.unit]; R0 = r;
+  const yes = r.coverage >= 1, area = d.kind === 'area';
+  $('#dreamCount').textContent = `Dream ${DREAMS.indexOf(d) + 1} of ${DREAMS.length}`;
+  $('#dreamIcon').innerHTML = ICON[d.id]; $('#dreamName').textContent = d.name;
+  $('#dreamDef').textContent = d.id === 'mountain' ? `A house that looks up at a mountain: ground at least ${nf.format(state.peak)} m above you within 25 km.`
+    : d.id === 'mansion' ? `A 6,000 sq ft mansion with a pool on a ${state.acres}-acre estate, anywhere people can live.` : d.def;
+  $('#dreamEg').textContent = d.eg;
   $('#unitTag').textContent = U.tag;
+  $('#verdictNo').innerHTML = yes ? `Yes<em>${r.coverage >= 10 ? 'easily' : r.coverage >= 1.5 ? 'comfortably' : 'just about'}</em>` : `No<em>${r.coverage > .5 ? 'not quite' : r.coverage > .1 ? 'not even half' : 'not even close'}</em>`;
+  const odds = $('#odds'); odds.textContent = yes ? `Room for everyone ${fmtRatio(r.coverage)}` : oneIn(r.coverage); odds.className = 'odds ' + (yes ? 'yes' : 'no');
+  $('#oddsText').textContent = yes ? `All ${compact(r.need)} ${U.plural} get one, with ${compact(r.homes - r.need)} to spare.` : `${U.plural} would get one. The other ${compact(r.shortHomes)} wait in line.`;
+  const top = Math.max(r.homes, r.need);
+  $('#meterFill').style.width = (r.homes / top * 100) + '%';
+  $('#meterFill').innerHTML = r.tiers.map((t, i) => state.on[d.id][i] && t.homes > 0 ? `<i style="flex:${t.homes};background:${TIERS[i].color}"></i>` : '').join('');
+  const nd = $('#meterNeed'); nd.hidden = !yes; nd.style.left = `calc(${r.need / top * 100}% - 1px)`;
   const pct = r.coverage * 100;
-  $('#meterFill').style.width = Math.min(100, pct) + '%';
-  $('#meterFill').innerHTML = r.tiers.map((t, i) => state.on[i] && t.homes > 0 ? `<i style="flex:${t.homes};background:${TIERS[i].color}"></i>` : '').join('');
-  $('#meterPct').textContent = (pct < 1 ? pct.toFixed(2) : pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%';
-  $('#meterNeed').textContent = `${compact(r.need)} homes needed`;
+  $('#meterL').innerHTML = yes ? `<b>${compact(r.homes)}</b> ${lotWord(d)} fit` : `<b>${pct < 1 ? pct.toFixed(2) : pct < 10 ? pct.toFixed(1) : Math.round(pct)}%</b> fit`;
+  $('#meterR').textContent = yes ? `white line: everyone, ${compact(r.need)}` : `${compact(r.need)} needed`;
   $('#lNeed').textContent = compact(r.need);
-  $('#lLots').textContent = compact(r.homes);
-  $('#lCoast').textContent = km(r.availKm);
-  $('#lNeedKm').textContent = km(r.needKm);
-  $('#lRatio').textContent = r.availKm > 0 ? (yes ? 'none' : `${Math.round(r.needKm / r.availKm).toLocaleString('en-US')}× too little`) : 'no shore counted';
-  const sunPct = r.needKm / AU_KM * 100;
-  $('#lineup').textContent = sunPct >= 5
-    ? `Lined up side by side, everyone's houses would stretch ${compact(r.needKm)} km: ${Math.round(sunPct)}% of the way to the Sun.`
-    : `Lined up side by side, everyone's houses would stretch ${compact(r.needKm)} km, ${Math.round(r.needKm / MOON_KM)} trips to the Moon.`;
-  // tiers
-  const totHomes = r.tiers.reduce((s, t) => s + t.homes, 0) || 1;
-  $('#stack').innerHTML = r.tiers.map((t, i) => `<i style="flex:${t.homes};background:${TIERS[i].color};opacity:${state.on[i] ? 1 : .25}"></i>`).join('');
-  [...tierBox.children].forEach((row, i) => {
-    const t = r.tiers[i];
-    row.classList.toggle('off', !state.on[i]); row.classList.toggle('focus', state.focus === i);
-    row.querySelector('.t-check').setAttribute('aria-pressed', !!state.on[i]);
-    row.querySelector('.tk').textContent = km(t.km);
-    row.querySelector('.th').textContent = compact(t.homes);
-    row.querySelector('.odd').textContent = state.on[i] ? oneIn(t.homes / r.need) : 'not counted';
-  });
+  $('#lHomesK').textContent = d.id === 'mansion' ? 'Estates that fit' : 'Lots that fit'; $('#lHomes').textContent = compact(r.homes);
+  const resName = d.kind === 'coast' ? 'Shoreline' : d.id === 'lake' ? 'Lakeshore' : d.id === 'river' ? 'Riverbank' : 'Land';
+  $('#lResK').textContent = `${resName} counted`; $('#lRes').textContent = kmU(d, r.units);
+  $('#lResNeedK').textContent = `${resName} needed`; $('#lResNeed').textContent = kmU(d, r.needUnits);
+  const maxLot = r.units * 1e6 / r.need;
+  $('#lRatioK').textContent = yes ? (area ? 'Land per household, split evenly' : 'Spare capacity') : 'Shortfall';
+  $('#lRatio').textContent = yes ? (area ? (maxLot > ACRE * 2 ? `${(maxLot / ACRE).toFixed(1)} acres` : `${nf.format(Math.round(maxLot))} m²`) : `${fmtRatio(r.coverage)} the need`) : (r.units > 0 ? `${nf.format(Math.round(r.needUnits / r.units))}× too little` : 'nothing counted');
+  let aside = '';
+  if (!area) { const sunPct = r.needUnits / AU_KM * 100; aside = sunPct >= 5 ? `Lined up side by side, everyone's houses would stretch ${compact(r.needUnits)} km: ${Math.round(sunPct)}% of the way to the Sun.` : `Lined up side by side, everyone's houses would stretch ${compact(r.needUnits)} km, ${Math.round(r.needUnits / MOON_KM)} trips to the Moon.`; }
+  else { const tw = nearestAreaCountry(r.needUnits); aside = `All ${compact(r.need)} ${lotWord(d)} together would cover ${compact(r.needUnits)} km², about the size of ${tw ? tw.n : 'a continent'}.`; }
+  if (d.id === 'river') aside += ' Every kilometre of river has two banks, so it counts twice.';
+  if (d.id === 'dark') aside += ` Then ${compact(r.need)} porch lights switch on, and the stars go out.`;
+  if (d.id === 'mansion') aside += ` That is ${Math.round(r.needUnits / 48e6 * 100)}% of all the world's farmland.`;
+  if (d.id === 'house') aside += ' Housing everyone is not a land problem. Beaches are.';
+  $('#aside').textContent = aside;
+  const cl = d.climate, TT = TIER_TEXT[cl];
+  $('#gradeTitle').textContent = cl === 'beach' ? 'Beach weather' : 'Living weather';
   const para = r.tiers[0], ppl = para.homes * r.pph, twin = nearestPopCountry(ppl);
-  $('#paraLine').textContent = `Paradise has room for ${compact(para.homes)} homes, about ${compact(ppl)} people${twin ? `, roughly the population of ${twin.n}` : ''}.`;
-  // controls
+  $('#gradeIntro').innerHTML = (cl === 'beach' ? 'Every stretch of shore is scored on its year-round beach weather.' : 'Every place is scored on how pleasant it is to live in all year.') +
+    ` <b>Paradise-grade ${d.name.toLowerCase().replace(/^a /, '')} has room for ${compact(para.homes)} ${d.id === 'mansion' ? 'estates' : 'homes'}, about ${compact(ppl)} people${twin ? `, roughly the population of ${twin.n}` : ''}.</b>`;
+  $('#stack').innerHTML = r.tiers.map((t, i) => `<i style="flex:${t.homes};background:${TIERS[i].color};opacity:${state.on[d.id][i] ? 1 : .25}"></i>`).join('');
+  [...tierBox.children].forEach((row, i) => {
+    const t = r.tiers[i], on = state.on[d.id][i];
+    row.classList.toggle('off', !on); row.classList.toggle('focus', state.focus === i);
+    row.querySelector('.t-check').setAttribute('aria-pressed', !!on);
+    row.querySelector('.t-blurb').textContent = TT[i][0]; row.querySelector('.t-eg').textContent = TT[i][1];
+    row.querySelector('.tk').textContent = kmU(d, t.u); row.querySelector('.tku').textContent = area ? 'of land' : d.id === 'lake' ? 'of lakeshore' : d.id === 'river' ? 'of bank' : 'of shore';
+    row.querySelector('.th').textContent = compact(t.homes); row.querySelector('.thu').textContent = lotWord(d);
+    row.querySelector('.odd').textContent = on ? oneIn(t.homes / r.need) : 'not counted';
+  });
+  $('#legend').innerHTML = `<div class="lh">${cl === 'beach' ? 'Beach weather' : 'Living weather'}</div>` + TIERS.map((T, i) => `<span class="${state.on[d.id][i] ? '' : 'off'}">${T.name}<i style="background:${T.color};color:${T.color}"></i></span>`).join('');
   [...seg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.unit));
-  $('#frontOut').textContent = `${state.frontage} m · ${ft(state.frontage)} ft`;
-  const e = state.eps;
-  $('#rulerOut').textContent = `${e >= 1 ? (e < 10 ? e.toFixed(1) : Math.round(e)) + ' km' : Math.round(e * 1000) + ' m'} stick → ${km(r.allKm)}`;
-  PRESETS.forEach(p => p.btn.classList.toggle('on', Math.abs(Math.log(p.eps / e)) < .02));
-  setP(frontEl); setP(rulerEl);
-  // globe
-  TIERS.forEach((_, i) => { visTarget[i] = !state.on[i] ? .14 : (state.focus < 0 || state.focus === i) ? 1 : .2; });
+  $('#frontOut').textContent = `${state.frontage} m · ${ft(state.frontage)} ft`; setP(frontEl);
+  const ro = $('#rulerOut');
+  if (ro) { const e = state.eps; ro.textContent = `${e >= 1 ? (e < 10 ? e.toFixed(1) : Math.round(e)) + ' km' : Math.round(e * 1000) + ' m'} stick → ${compact(coastTotal(e))} km`; setP($('#ruler')); document.querySelectorAll('#presets button').forEach((b, i) => b.classList.toggle('on', Math.abs(Math.log(PRESETS[i].eps / e)) < .02)); }
+  const ao = $('#acresOut');
+  if (ao) {
+    ao.textContent = `${state.acres} acre${state.acres === 1 ? '' : 's'} · ${nf.format(Math.round(state.acres * ACRE))} m²`; setP($('#acres'));
+    const maxA = r.units * 1e6 / r.need / ACRE / 1.15;
+    $('#acresNote').textContent = `Split all the land switched on evenly and each of the ${compact(r.need)} ${U.plural} gets ${maxA.toFixed(1)} acres. Ask for more and someone goes without.`;
+  }
+  for (const b of menu.querySelectorAll('.dream')) {
+    const x = ALL[b.dataset.id], v = b.querySelector('.vd');
+    b.setAttribute('aria-pressed', b.dataset.id === state.dream);
+    v.textContent = x.coverage >= 1 ? fmtRatio(x.coverage) : oneIn(x.coverage); v.className = 'vd ' + (x.coverage >= 1 ? 'yes' : 'no');
+  }
+  for (const li of board.children) {
+    const x = ALL[li.dataset.id], lg = clamp((Math.log10(Math.max(x.coverage, 1e-4)) + 3) / 5, 0, 1) * 100;
+    li.classList.toggle('on', li.dataset.id === state.dream);
+    const bar = li.querySelector('.track i');
+    bar.style.left = `${Math.min(lg, 60)}%`; bar.style.width = `${Math.max(1, Math.abs(lg - 60))}%`;
+    bar.style.background = x.coverage >= 1 ? 'var(--yes)' : 'var(--no)';
+    const pc = li.querySelector('.pc'); pc.textContent = x.coverage >= 1 ? fmtRatio(x.coverage) : oneIn(x.coverage); pc.style.color = x.coverage >= 1 ? 'var(--yes)' : 'var(--no)';
+  }
+  $('#bRings').hidden = yes;
+  if (yes && ringTarget) setRings(false);
+  TIERS.forEach((_, i) => { visTarget[i] = !state.on[d.id][i] ? .14 : (state.focus < 0 || state.focus === i) ? 1 : .2; });
+  layerTarget.coast = d.kind === 'coast' ? 1 : d.kind === 'area' ? 0 : .16;
+  layerTarget.river = d.id === 'river' ? 1 : 0;
+  layerTarget.lake = d.id === 'lake' ? 1 : 0;
+  layerTarget.area = area ? 1 : 0;
+  coastU.uMask.value = d.id === 'beach' ? (state.sunset ? 2 : 0) : (state.sunset ? 3 : 1);
+  coastU.uOther.value = d.kind === 'coast' ? .1 : 1;
+  lakeU.uBig.value = state.lakeBig ? 1 : 0;
+  globeU.uArea.value = d.id === 'mountain' ? 2 : d.id === 'dark' ? 3 : area ? 1 : 0;
+  globeU.uMtn.value = { 500: 1, 1000: 2, 2000: 3 }[state.peak]; globeU.uDark.value = state.darkness;
+  globeU.uLightsK.value = d.id === 'dark' ? 1.7 : 1;
   updateCountries(r);
   if (ringGroup.visible) updateRingCaption();
   if (mode === 'lot') updateLotUI();
+  $('#drawIntro').textContent = `Every one of the ${compact(r.need)} ${U.plural} gets one ticket. Winners get a random ${d.id === 'mansion' ? 'estate' : 'lot'} from the grades switched on.`;
 }
-const visTarget = [1, 1, 1, 1, 1, .14];
-
 function updateCountries(r) {
-  const f = state.frontage / 1000, upp = r.need / WORLD_POP;
-  const rows = countries.filter(c => c.pop26 > 0).map(c => {
-    let k = 0; for (let t = 0; t < 6; t++) if (state.on[t]) k += countryKm(c, t, state.eps) * (state.sandy ? (t === 5 ? 0 : c.sf) : 1);
-    return { c, cov: (k / f) / (c.pop26 * upp) };
-  });
+  const d = r.d, upp = r.need / WORLD_POP;
+  const rows = countries.filter(c => c.pop26 > 0).map(c => { const cap = countryCap(d, c); return { c, cap, cov: cap / (c.pop26 * upp) }; });
   const full = rows.filter(x => x.cov >= 1).length;
-  $('#cIntro').innerHTML = `Could a country give each of its own ${UNITS[state.unit].plural.replace("of today's ", '')} a lot on its own coast? <b>${full} of ${rows.length}</b> coastal countries and territories could. Landlocked countries, home to ${compact(LANDLOCKED)} people, have no sea coast at all.`;
-  const fmtCov = v => v >= 10 ? `${Math.round(v)}×` : v >= 1 ? `${v.toFixed(1)}×` : v >= .1 ? `${Math.round(v * 100)}%` : v >= .001 ? `${(v * 100).toFixed(1)}%` : `${(v * 100).toFixed(2)}%`;
+  $('#cIntro').innerHTML = `Could a country give each of its own ${UNITS[state.unit].plural} one of these at home? <b>${full} of ${rows.length}</b> countries and territories could.`;
+  const tot = rows.reduce((s, x) => s + x.cap, 0) || 1;
+  const hosts = [...rows].sort((a, b) => b.cap - a.cap).slice(0, 5).filter(x => x.cap > 0);
+  $('#hosts').textContent = hosts.length ? `Where they are: ${hosts.map(x => `${x.c.n} ${Math.round(x.cap / tot * 100)}%`).join(' · ')}.` : '';
+  const fmtCov = v => v >= 10 ? `${Math.round(v)}×` : v >= 1 ? `${v.toFixed(1)}×` : v >= .1 ? `${Math.round(v * 100)}%` : v >= .001 ? `${(v * 100).toFixed(1)}%` : v > 0 ? `${(v * 100).toFixed(2)}%` : '0%';
   const li = x => `<li><span class="nm">${x.c.n}</span><span class="mini"><i class="${x.cov >= 1 ? 'full' : ''}" style="width:${Math.max(2, Math.min(100, (Math.log10(Math.max(x.cov, 1e-4)) + 4) / 5 * 100))}%"></i></span><span class="pc">${fmtCov(x.cov)}</span></li>`;
-  const big = rows.filter(x => x.c.pop26 > 1e6).sort((a, b) => b.cov - a.cov).slice(0, 7);
-  const low = rows.filter(x => x.c.pop26 > 30e6).sort((a, b) => a.cov - b.cov).slice(0, 7);
-  $('#cTop').innerHTML = big.map(li).join('');
-  $('#cBottom').innerHTML = low.map(li).join('');
+  $('#cTop').innerHTML = rows.filter(x => x.c.pop26 > 1e6).sort((a, b) => b.cov - a.cov).slice(0, 7).map(li).join('');
+  $('#cBottom').innerHTML = rows.filter(x => x.c.pop26 > 30e6).sort((a, b) => a.cov - b.cov).slice(0, 7).map(li).join('');
+}
+function selectDream(id) {
+  if (id === state.dream) return;
+  state.dream = id; state.focus = -1; marker.visible = false; $('#ticket').hidden = true; $('#tip').hidden = true;
+  renderFine(); update();
+  if (mode === 'lot') { LOT.tier = Math.max(0, state.on[id].indexOf(1)); buildLot(); frameLot(false); updateLotUI(); }
+  else if (!ringTarget) {
+    const fly = { lake: [52, 10], river: [5, -50], mountain: [32, 60], dark: [-22, 130], weather: [5, 25], postcard: [-25, -30] }[id];
+    if (fly) flyTo(fly[0], fly[1], HOME.dist * .92);
+  }
 }
 
 /* ------------------------------------------------------------------ waiting list rings */
 function updateRingCaption() {
-  const r = R0;
-  const dots = Math.min(RING_MAX, Math.round(r.shortHomes / 1e5));
-  ringPoints.geometry.setDrawRange(0, dots);
-  $('#ringBig').textContent = r.shortHomes > 0 ? `${compact(r.shortHomes)} homes don't fit` : 'Everyone fits';
-  $('#ringText').textContent = r.shortHomes > 0 ? `Their ${compact(r.shortKm)} km of frontage would lap the equator ${nf.format(Math.round(r.shortKm / EQUATOR_KM))} times.` : '';
-  $('#ringSmall').textContent = `Each dot is 100,000 ${UNITS[state.unit].plural.replace("of today's ", '')} waiting for a lot`;
+  const r = R0, U = UNITS[state.unit];
+  ringPoints.geometry.setDrawRange(0, Math.min(RING_MAX, Math.round(r.shortHomes / 1e5)));
+  $('#ringBig').textContent = `${compact(r.shortHomes)} ${U.plural} don't fit`;
+  $('#ringText').textContent = r.d.kind === 'area' ? `They would need another ${compact(r.shortHomes / r.per)} km² of land like this.` : `Their ${compact(r.shortHomes * state.frontage / 1000)} km of frontage would lap the equator ${nf.format(Math.round(r.shortHomes * state.frontage / 1000 / EQUATOR_KM))} times.`;
+  $('#ringSmall').textContent = `Each dot is 100,000 ${U.plural} still waiting`;
 }
 function setRings(on) {
   $('#bRings').setAttribute('aria-pressed', on);
@@ -1227,11 +1618,9 @@ function setRings(on) {
     const n = new THREE.Vector3(0, 1, 0).multiplyScalar(Math.cos(14 * DEG)).addScaledVector(c, Math.sin(14 * DEG)).normalize().applyAxisAngle(c, -0.32);
     ringGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
     flyTo(16, lon, fitDist(3.3, 0.92), 2.2);
-  }
-  else flyTo(HOME.lat, view.lon, HOME.dist, 1.6);
+  } else flyTo(HOME.lat, view.lon, HOME.dist, 1.6);
   ringTarget = on ? 1 : 0;
 }
-let ringTarget = 0;
 $('#bRings').addEventListener('click', () => setRings($('#bRings').getAttribute('aria-pressed') !== 'true'));
 $('#bSpin').addEventListener('click', e => { view.spin = !view.spin; e.currentTarget.setAttribute('aria-pressed', view.spin); });
 $('#bReset').addEventListener('click', () => { state.focus = -1; if (ringTarget) setRings(false); flyTo(HOME.lat, HOME.lon, HOME.dist); marker.visible = false; update(); });
@@ -1239,63 +1628,67 @@ $('#bReset').addEventListener('click', () => { state.focus = -1; if (ringTarget)
 /* ------------------------------------------------------------------ lot mode */
 const lotChips = $('#lotChips');
 TIERS.forEach((T, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.i = i;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
   b.innerHTML = `<b style="background:${T.color}">${T.k}</b>${T.name}`;
   b.addEventListener('click', () => { LOT.tier = i; buildLot(); updateLotUI(); });
   lotChips.appendChild(b);
 });
 function updateLotUI() {
-  const r = R0, T = TIERS[LOT.tier], t = r.tiers[LOT.tier];
-  $('#lotEyebrow').textContent = `Lot No. 1 of ${compact(t.homes)} ${T.name.toLowerCase()} lots`;
-  $('#lotTitle').innerHTML = `${T.name} <em>frontage</em>`;
-  $('#lotSub').textContent = `Every house gets ${state.frontage} m of shore. This row runs for ${km(t.km)} of ${T.name.toLowerCase()} coast worldwide. Then it stops, and ${compact(Math.max(0, r.need - t.homes))} ${UNITS[state.unit].plural.replace("of today's ", '')} are still waiting.`;
-  $('#dimLabel').textContent = `${state.frontage} m · ${ft(state.frontage)} ft frontage`;
+  const r = R0, d = r.d, T = TIERS[LOT.tier], t = r.tiers[LOT.tier], U = UNITS[state.unit];
+  const f = d.id === 'mansion' ? Math.round(Math.sqrt(state.acres * ACRE)) : state.frontage;
+  $('#lotEyebrow').textContent = `${d.name} · ${d.id === 'mansion' ? 'estate' : 'lot'} No. 1 of ${compact(t.homes)} ${T.name.toLowerCase()} ones`;
+  const noun = { beach: 'beachfront', postcard: 'sea & summit', lake: 'lakefront', river: 'riverfront', mountain: 'mountain view', weather: 'living', dark: 'dark skies', mansion: 'estates', house: 'house lots' }[d.id];
+  $('#lotTitle').innerHTML = `${T.name} <em>${noun}</em>`;
+  const left = Math.max(0, r.need - t.homes);
+  $('#lotSub').textContent = d.kind === 'area'
+    ? `${d.id === 'mansion' ? `Every estate is ${state.acres} acre${state.acres === 1 ? '' : 's'}` : `Every house gets a ${f} × 52 m lot`}. ${T.name}-grade land like this holds ${compact(t.homes)} of them${left > 0 ? `, so ${compact(left)} ${U.plural} would still be waiting` : ': enough for everyone'}.`
+    : `Every house gets ${f} m of ${d.kind === 'coast' ? 'shore' : d.id === 'lake' ? 'lakeshore' : 'riverbank'}. The row runs for ${compact(t.u)} km of ${T.name.toLowerCase()} ${d.id === 'lake' ? 'lakeshore' : d.id === 'river' ? 'riverbank' : 'coast'} worldwide. Then it stops, and ${compact(left)} ${U.plural} are still waiting.`;
+  $('#dimLabel').textContent = `${f} m · ${ft(f)} ft ${d.kind === 'area' ? 'wide' : 'frontage'}`;
+  $('#row2Label').textContent = d.id === 'river' ? 'The far bank · also riverfront' : d.kind === 'area' ? 'Row 2 · same deal' : `Row 2 · not ${noun}`;
   [...lotChips.children].forEach((b, i) => b.setAttribute('aria-pressed', i === LOT.tier));
 }
-function transition(fn) {
-  const fade = $('#fade'); fade.classList.add('on');
-  setTimeout(() => { fn(); requestAnimationFrame(() => fade.classList.remove('on')); }, REDUCED ? 0 : 360);
-}
+function transition(fn) { const fade = $('#fade'); fade.classList.add('on'); setTimeout(() => { fn(); requestAnimationFrame(() => fade.classList.remove('on')); }, REDUCED ? 0 : 360); }
 function enterLot(tier) {
   transition(() => {
-    mode = 'lot'; stage.classList.add('lotmode'); LOT.tier = tier; buildLot(); updateLotUI();
-    LOT.az = -0.75; LOT.tAz = -1.05; LOT.el = 0.22; LOT.tEl = 0.1; LOT.dist = 105; LOT.tDist = 58; LOT.idle = 0;
-    $('#lotui').hidden = false; $('#masthead').hidden = true; $('#hud').hidden = true; $('#legend').hidden = true; $('#tip').hidden = true; $('#ringCap').hidden = true;
-    canvas.setAttribute('aria-label', 'A 3D street-level view of a row of beachfront houses. Drag to look around.');
+    mode = 'lot'; stage.classList.add('lotmode'); LOT.tier = tier; buildLot(); frameLot(true); updateLotUI();
+    for (const id of ['masthead', 'hud', 'legend', 'tip', 'ringCap', 'menu']) $('#' + id).hidden = true;
+    $('#lotui').hidden = false;
+    canvas.setAttribute('aria-label', 'A 3D street-level view of a row of houses. Drag to look around.');
   });
 }
 function exitLot() {
   transition(() => {
-    mode = 'globe'; stage.classList.remove('lotmode');
-    $('#lotui').hidden = true; $('#masthead').hidden = false; $('#hud').hidden = false; $('#legend').hidden = false; $('#ringCap').hidden = !ringTarget;
-    canvas.setAttribute('aria-label', '3D globe. Drag to rotate, scroll or pinch to zoom, hover a coast for details.');
+    mode = 'globe'; stage.classList.remove('lotmode'); renderer.toneMappingExposure = 1;
+    $('#lotui').hidden = true; for (const id of ['masthead', 'hud', 'legend', 'menu']) $('#' + id).hidden = false; $('#ringCap').hidden = !ringTarget;
+    canvas.setAttribute('aria-label', '3D globe. Drag to rotate, scroll or pinch to zoom, hover for details.');
   });
 }
-$('#bLot').addEventListener('click', () => { const t = state.focus >= 0 ? state.focus : Math.max(0, state.on.indexOf(1)); enterLot(t); });
+$('#bLot').addEventListener('click', () => enterLot(state.focus >= 0 ? state.focus : Math.max(0, state.on[state.dream].indexOf(1))));
 $('#lotBack').addEventListener('click', exitLot);
 
 /* ------------------------------------------------------------------ the lottery */
 $('#bDraw').addEventListener('click', () => {
-  const r = R0, tk = $('#ticket'); tk.hidden = false;
-  if (r.homes <= 0) { tk.innerHTML = `<div class="k">Ticket</div><div class="v">No shore counted</div><p>Switch on at least one grade to put lots in the draw.</p>`; return; }
+  const r = R0, d = r.d, tk = $('#ticket'), on = state.on[d.id]; tk.hidden = false;
+  if (r.homes <= 0) { tk.innerHTML = `<div class="k">Ticket</div><div class="v">Nothing counted</div><p>Switch on at least one grade to put lots in the draw.</p>`; return; }
   if (Math.random() < r.coverage) {
-    const scale = totalKm(state.eps) / META.total;
-    let tot = 0; const w = cells.map(c => { const ctry = countries[c[10]]; const v = state.on[c[2]] ? c[3] * scale * (state.sandy ? (c[2] === 5 ? 0 : (ctry ? ctry.sf : .31)) : 1) : 0; tot += v; return v; });
+    let list, wf, locate;
+    const near = (la, lo) => { const i = landCellNear(la, lo); return i >= 0 ? land.cells[i] : null; };
+    if (d.kind === 'coast') { const col = COAST_COL(); list = cells.coast; wf = c => on[c[2]] ? c[col] * (state.sandy ? (c[2] === 5 ? 0 : (countries[c[7]]?.sf ?? .31)) : 1) : 0; locate = c => [c[0], c[1], c[2], near(c[0], c[1]), c[7]]; }
+    else if (d.kind === 'line') { const col = WATER_COL(); list = cells.water; wf = c => on[c[2]] ? c[col] : 0; locate = c => [c[0], c[1], c[2], near(c[0], c[1]), c[7]]; }
+    else { const col = AREA_COL(); list = land.tiers; wf = t => on[t[1]] ? t[col] : 0; locate = t => { const L = land.cells[t[0]]; return [L[0] + (Math.random() - .5) * .5, L[1] + (Math.random() - .5) * .5, t[1], L, L[8]]; }; }
+    let tot = 0; const w = list.map(c => { const v = wf(c); tot += v; return v; });
     let u = Math.random() * tot, i = 0; for (; i < w.length - 1; i++) { u -= w[i]; if (u <= 0) break; }
-    const c = cells[i], T = TIERS[c[2]], ctry = countries[c[10]];
-    const lotNo = 1 + Math.floor(Math.random() * r.homes);
-    tk.innerHTML = `<div class="k">Winning ticket · lot ${nf.format(lotNo)}</div><div class="v" style="color:${T.color}">${T.name}</div>
-      <div class="place">${ctry ? ctry.n : 'A remote island'}, ${ll(c[0], c[1])}</div>
-      <p>Highs of <b>${Math.round(c[5])}–${Math.round(c[6])} °C</b>, <b>${nf.format(c[7] ?? 0)} mm</b> of rain a year, <b>${c[8] ?? 0}</b> great beach months. You beat odds of ${oneIn(r.coverage)}.</p>
+    const [la, lo, t, L, ci] = locate(list[i]), T = TIERS[t], ct = countries[ci] || (L ? countries[L[8]] : null);
+    tk.innerHTML = `<div class="k">Winning ticket · ${d.id === 'mansion' ? 'estate' : 'lot'} ${nf.format(1 + Math.floor(Math.random() * r.homes))}</div><div class="v" style="color:${T.color}">${T.name} · ${d.name}</div>
+      <div class="place">${ct ? ct.n : 'A remote island'}, ${ll(la, lo)}</div>
+      ${L ? `<p>Highs of <b>${L[3]}–${L[4]} °C</b>, nights down to <b>${L[5]} °C</b>, <b>${nf.format(L[6])} mm</b> of rain a year. ${r.coverage >= 1 ? 'Everyone wins this draw.' : `You beat odds of ${oneIn(r.coverage)}.`}</p>` : ''}
       <button class="btn" type="button" id="bWalk" style="justify-self:start;margin-top:4px">Stand on this lot</button>`;
-    $('#bWalk').addEventListener('click', () => enterLot(c[2]));
-    if (mode === 'globe') { placeMarker(c[0], c[1], T.color); flyTo(c[0], c[1], 1.75, 2.0); if (ringTarget) setRings(false); }
+    $('#bWalk').addEventListener('click', () => enterLot(t));
+    if (mode === 'globe') { placeMarker(la, lo, T.color); flyTo(la, lo, 1.75, 2.0); if (ringTarget) setRings(false); }
   } else {
-    const pos = Math.ceil(r.homes) + Math.floor(Math.random() * r.shortHomes);
-    const ahead = pos - r.homes;
-    const years = ahead / (r.homes / 10);
+    const pos = Math.ceil(r.homes) + Math.floor(Math.random() * r.shortHomes), ahead = pos - r.homes;
     tk.innerHTML = `<div class="k">Ticket ${nf.format(pos)} of ${compact(r.need)}</div><div class="v">Waiting list</div>
-      <p>You are <b>${nf.format(Math.round(ahead))}</b> places behind the last lot. If every beachfront home changed hands once a decade, your turn would come in about <b>${nf.format(Math.round(years))} years</b>.</p>`;
+      <p>You are <b>${nf.format(Math.round(ahead))}</b> places behind the last ${d.id === 'mansion' ? 'estate' : 'lot'}. If every one of them changed hands once a decade, your turn would come in about <b>${nf.format(Math.round(ahead / (r.homes / 10)))} years</b>.</p>`;
     marker.visible = false;
     if (mode === 'globe' && !ringTarget) setRings(true);
   }
@@ -1305,17 +1698,15 @@ $('#bDraw').addEventListener('click', () => {
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
-  LOT.cam.aspect = w / h; LOT.cam.updateProjectionMatrix();
-  coastU.uRes.value.set(w * DPR, h * DPR);
-  // keep the whole globe in frame on narrow screens
+  camera.aspect = w / h; LOT.cam.aspect = w / h; LOT.cam.updateProjectionMatrix();
   camera.fov = w / h < 0.9 ? 32 / Math.max(.62, w / h / 0.9) : 32; camera.updateProjectionMatrix();
+  resU.value.set(w * DPR, h * DPR);
   const old = HOME.dist; HOME.dist = fitDist(1, 0.8);
   if (!view.fly && Math.abs(view.tDist - old) < .02) view.tDist = HOME.dist;
+  const mh = $('#masthead'); stage.style.setProperty('--menu-top', (mh.offsetTop + mh.offsetHeight + 16) + 'px');
 }
 new ResizeObserver(resize).observe(stage); resize();
-
-update();
+renderFine(); update();
 let last = performance.now(), time = 0;
 const loading = $('#loading'); loading.classList.add('done'); setTimeout(() => loading.remove(), 800);
 function frame(now) {
@@ -1323,10 +1714,13 @@ function frame(now) {
   globeU.uTime.value = time; lotU.uTime.value = time;
   if (mode === 'globe') {
     updateGlobeCam(dt);
-    coastU.uReveal.value = Math.min(1.2, coastU.uReveal.value + dt * 0.55);
-    const vis = coastU.uVis.value; for (let i = 0; i < 6; i++) vis[i] = lerp(vis[i], visTarget[i], 1 - Math.pow(.002, dt));
-    const ra = ringU.uAlpha.value; ringU.uAlpha.value = lerp(ra, ringTarget, 1 - Math.pow(.02, dt));
-    ringU.uProg.value = ringTarget ? Math.min(1, ringU.uProg.value + dt * (REDUCED ? 10 : .42)) : ringU.uProg.value;
+    reveal.value = Math.min(1.2, reveal.value + dt * 0.55);
+    const kk = 1 - Math.pow(.002, dt);
+    for (let i = 0; i < 6; i++) VIS[i] = lerp(VIS[i], visTarget[i], kk);
+    for (const k in layerK) layerK[k] = lerp(layerK[k], layerTarget[k], 1 - Math.pow(.01, dt));
+    coastU.uK.value = layerK.coast; riverU.uK.value = layerK.river; lakeU.uK.value = layerK.lake; globeU.uAreaK.value = layerK.area;
+    ringU.uAlpha.value = lerp(ringU.uAlpha.value, ringTarget, 1 - Math.pow(.02, dt));
+    if (ringTarget) ringU.uProg.value = Math.min(1, ringU.uProg.value + dt * (REDUCED ? 10 : .42));
     if (!ringTarget && ringU.uAlpha.value < .01) { ringGroup.visible = false; ringU.uProg.value = 0; }
     renderer.render(scene, camera);
   } else {
